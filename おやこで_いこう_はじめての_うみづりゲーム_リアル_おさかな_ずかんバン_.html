@@ -1,0 +1,3488 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>おやこで いこう！はじめての うみづりゲーム</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --sky-top: #38bdf8;
+      --sky-bottom: #e0f2fe;
+      --sea-top: #0ea5e9;
+      --sea-deep: #0369a1;
+      --accent-orange: #f97316;
+      --accent-yellow: #facc15;
+      --accent-green: #22c55e;
+      --accent-red: #ef4444;
+      --text-dark: #1e293b;
+      --text-muted: #64748b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      touch-action: manipulation;
+    }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+      overflow: hidden;
+      font-family: 'M PLUS Rounded 1c', 'Hiragino Maru Gothic ProN', 'Rounded Mplus 1c', sans-serif;
+      background: linear-gradient(135deg, #bae6fd 0%, #e0f2fe 50%, #fef3c7 100%);
+      color: var(--text-dark);
+    }
+
+    /* スマホ縦画面シェル */
+    .app-shell {
+      width: 100%;
+      height: 100dvh;
+      max-width: 440px;
+      margin: 0 auto;
+      background: #f0f9ff;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 20px 50px rgba(3, 105, 161, 0.25);
+    }
+
+    @media (min-width: 500px) {
+      body {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 12px;
+      }
+      .app-shell {
+        height: min(860px, 96dvh);
+        border-radius: 32px;
+        border: 6px solid #ffffff;
+      }
+    }
+
+    /* ヘッダー */
+    .header {
+      background: linear-gradient(90deg, #0284c7, #38bdf8);
+      color: #ffffff;
+      padding: 8px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      z-index: 20;
+      box-shadow: 0 3px 10px rgba(2, 132, 199, 0.25);
+      flex-shrink: 0;
+    }
+
+    .header-title {
+      font-size: 14px;
+      font-weight: 800;
+      line-height: 1.2;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.18);
+    }
+
+    .header-sub {
+      font-size: 10px;
+      font-weight: 700;
+      color: #fef08a;
+    }
+
+    .sound-btn {
+      background: rgba(255, 255, 255, 0.22);
+      border: 2px solid rgba(255, 255, 255, 0.8);
+      color: #ffffff;
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 11px;
+      font-weight: 800;
+      font-family: inherit;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      transition: transform 0.1s;
+    }
+
+    .sound-btn:active {
+      transform: scale(0.93);
+    }
+
+    /* メインコンテンツ */
+    .main-content {
+      flex: 1;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+
+    .tab-panel {
+      display: none;
+      flex-direction: column;
+      height: 100%;
+      width: 100%;
+      overflow: hidden;
+    }
+
+    .tab-panel.active {
+      display: flex;
+    }
+
+    /* ステージ選択バー */
+    .stage-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      padding: 7px 10px 6px;
+      background: #e0f2fe;
+      flex-shrink: 0;
+    }
+
+    .stage-btn {
+      border: 2px solid #bae6fd;
+      background: #ffffff;
+      color: #0369a1;
+      border-radius: 14px;
+      padding: 6px 4px;
+      font-family: inherit;
+      font-weight: 800;
+      font-size: 12px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1px;
+      transition: all 0.12s;
+      box-shadow: 0 2px 0 #bae6fd;
+    }
+
+    .stage-btn span.sub {
+      font-size: 10px;
+      font-weight: 700;
+      opacity: 0.85;
+    }
+
+    .stage-btn.active {
+      background: linear-gradient(180deg, #f97316, #ea580c);
+      color: #ffffff;
+      border-color: #c2410c;
+      box-shadow: 0 3px 0 #9a3412;
+      transform: translateY(-1px);
+    }
+
+    /* 装備バー（しかけ・エサ常設表示） */
+    .equip-bar {
+      background: #ffffff;
+      border-bottom: 2px solid #bae6fd;
+      padding: 6px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .equip-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .equip-row {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      font-weight: 800;
+      color: #0f172a;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .equip-tag {
+      background: #e0f2fe;
+      color: #0369a1;
+      padding: 1px 6px;
+      border-radius: 6px;
+      font-size: 10px;
+      flex-shrink: 0;
+    }
+
+    .equip-tag.bait {
+      background: #fef3c7;
+      color: #b45309;
+    }
+
+    .equip-btn {
+      background: linear-gradient(180deg, #38bdf8, #0284c7);
+      color: #ffffff;
+      border: none;
+      border-radius: 12px;
+      padding: 7px 10px;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 3px 0 #0369a1;
+      flex-shrink: 0;
+      line-height: 1.2;
+      text-align: center;
+    }
+
+    .equip-btn:active:not(:disabled) {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #0369a1;
+    }
+
+    .equip-btn:disabled {
+      background: #cbd5e1;
+      color: #64748b;
+      box-shadow: 0 2px 0 #94a3b8;
+      cursor: default;
+    }
+
+    /* キャンバスエリア */
+    .canvas-wrap {
+      position: relative;
+      flex: 1;
+      min-height: 160px;
+      width: 100%;
+      overflow: hidden;
+      background: #7dd3fc;
+    }
+
+    #gameCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* あんぜんパワーバッジ */
+    .power-badge {
+      position: absolute;
+      top: 6px;
+      left: 8px;
+      background: linear-gradient(90deg, #f59e0b, #facc15);
+      color: #78350f;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 2px solid #ffffff;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.18);
+      display: none;
+      align-items: center;
+      gap: 4px;
+      z-index: 5;
+    }
+
+    .power-badge.show {
+      display: flex;
+      animation: pulseSoft 2s infinite;
+    }
+
+    /* ステータス吹き出し */
+    .status-banner {
+      position: absolute;
+      top: 34px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(255, 255, 255, 0.95);
+      color: #0c4a6e;
+      border: 3px solid #38bdf8;
+      border-radius: 20px;
+      padding: 5px 13px;
+      font-size: 13px;
+      font-weight: 800;
+      white-space: nowrap;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+      z-index: 6;
+      text-align: center;
+      max-width: 94%;
+    }
+
+    .status-banner.hit {
+      background: #fef08a;
+      border-color: #ef4444;
+      color: #b91c1c;
+      font-size: 15px;
+      animation: bounceHit 0.35s infinite alternate;
+    }
+
+    /* ゲージUI */
+    .gauge-overlay {
+      position: absolute;
+      bottom: 8px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 88%;
+      background: rgba(255, 255, 255, 0.94);
+      border: 3px solid #0284c7;
+      border-radius: 16px;
+      padding: 6px 11px;
+      display: none;
+      flex-direction: column;
+      gap: 4px;
+      z-index: 6;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+    }
+
+    .gauge-overlay.show {
+      display: flex;
+    }
+
+    .gauge-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 800;
+      color: #0369a1;
+    }
+
+    .gauge-track {
+      width: 100%;
+      height: 15px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      position: relative;
+      border: 2px solid #cbd5e1;
+    }
+
+    .gauge-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #22c55e, #facc15, #ef4444);
+    }
+
+    .gauge-marker {
+      position: absolute;
+      top: -2px;
+      width: 10px;
+      height: 15px;
+      background: #ef4444;
+      border: 2px solid #ffffff;
+      border-radius: 4px;
+      transform: translateX(-50%);
+      display: none;
+    }
+
+    /* 操作エリア */
+    .control-area {
+      background: #ffffff;
+      padding: 9px 14px;
+      border-top: 3px solid #bae6fd;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .action-btn {
+      width: 100%;
+      max-width: 360px;
+      padding: 13px 14px;
+      border-radius: 22px;
+      border: none;
+      font-family: inherit;
+      font-size: 17px;
+      font-weight: 800;
+      color: #ffffff;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.08s, box-shadow 0.08s;
+    }
+
+    .action-btn.blue {
+      background: linear-gradient(180deg, #38bdf8, #0284c7);
+      box-shadow: 0 5px 0 #0369a1;
+    }
+
+    .action-btn.orange {
+      background: linear-gradient(180deg, #fb923c, #ea580c);
+      box-shadow: 0 5px 0 #9a3412;
+    }
+
+    .action-btn.green {
+      background: linear-gradient(180deg, #4ade80, #16a34a);
+      box-shadow: 0 5px 0 #15803d;
+    }
+
+    .action-btn.red {
+      background: linear-gradient(180deg, #f87171, #dc2626);
+      box-shadow: 0 5px 0 #991b1b;
+      animation: pulseBtn 0.45s infinite alternate;
+    }
+
+    .action-btn:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 rgba(0, 0, 0, 0.3) !important;
+    }
+
+    .action-btn:disabled {
+      background: #cbd5e1;
+      color: #64748b;
+      box-shadow: 0 4px 0 #94a3b8;
+      animation: none;
+      cursor: default;
+    }
+
+    .hint-text {
+      font-size: 11px;
+      font-weight: 700;
+      color: #475569;
+      text-align: center;
+      min-height: 16px;
+    }
+
+    /* スクロール領域（ずかん・もちもの） */
+    .scroll-area {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .summary-card {
+      background: linear-gradient(135deg, #ffffff, #e0f2fe);
+      border: 3px solid #7dd3fc;
+      border-radius: 20px;
+      padding: 10px 14px;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 4px 10px rgba(2, 132, 199, 0.1);
+    }
+
+    .summary-stat {
+      text-align: center;
+      flex: 1;
+    }
+
+    .summary-stat .label {
+      font-size: 11px;
+      font-weight: 700;
+      color: #0369a1;
+    }
+
+    .summary-stat .val {
+      font-size: 18px;
+      font-weight: 800;
+      color: #ea580c;
+    }
+
+    .summary-divider {
+      width: 2px;
+      height: 34px;
+      background: #bae6fd;
+      margin: 0 8px;
+    }
+
+    /* ずかんグリッド */
+    .zukan-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      padding-bottom: 16px;
+    }
+
+    .fish-card {
+      background: #ffffff;
+      border: 3px solid #bae6fd;
+      border-radius: 18px;
+      padding: 8px 8px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      cursor: pointer;
+      transition: transform 0.12s;
+      position: relative;
+      box-shadow: 0 3px 0 #bae6fd;
+    }
+
+    .fish-card:active {
+      transform: scale(0.96);
+    }
+
+    .fish-card.locked {
+      background: #f1f5f9;
+      border-color: #cbd5e1;
+      box-shadow: 0 3px 0 #cbd5e1;
+    }
+
+    .fish-card .rarity {
+      position: absolute;
+      top: 5px;
+      right: 7px;
+      font-size: 10px;
+      color: #f59e0b;
+      z-index: 2;
+    }
+
+    .fish-card .danger-mini {
+      position: absolute;
+      top: 5px;
+      left: 7px;
+      font-size: 9px;
+      font-weight: 800;
+      background: #fee2e2;
+      color: #b91c1c;
+      border: 1px solid #ef4444;
+      padding: 1px 5px;
+      border-radius: 999px;
+      z-index: 2;
+    }
+
+    .fish-svg-box {
+      width: 100%;
+      height: 76px;
+      background: linear-gradient(180deg, #f8fafc 0%, #e0f2fe 100%);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 14px 0 4px;
+      padding: 4px;
+    }
+
+    .fish-svg-box svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .fish-card.locked .fish-svg-box {
+      background: #e2e8f0;
+    }
+
+    .fish-card.locked .fish-svg-box svg {
+      filter: brightness(0) opacity(0.22);
+    }
+
+    .fish-name {
+      font-size: 12px;
+      font-weight: 800;
+      color: #0f172a;
+      margin-top: 2px;
+    }
+
+    .fish-meta {
+      font-size: 10px;
+      font-weight: 700;
+      color: #0284c7;
+      margin-top: 2px;
+    }
+
+    .fish-hint {
+      font-size: 10px;
+      font-weight: 700;
+      color: #64748b;
+      margin-top: 3px;
+      line-height: 1.3;
+    }
+
+    .reset-wrap {
+      text-align: center;
+      padding: 8px 0 20px;
+    }
+
+    .reset-btn {
+      background: #ffffff;
+      border: 2px solid #cbd5e1;
+      color: #64748b;
+      border-radius: 999px;
+      padding: 8px 16px;
+      font-size: 12px;
+      font-weight: 800;
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    /* もちものチェック */
+    .master-banner {
+      background: linear-gradient(135deg, #fef08a, #fde047);
+      border: 3px solid #f59e0b;
+      border-radius: 20px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      text-align: center;
+      box-shadow: 0 4px 12px rgba(245, 158, 11, 0.25);
+    }
+
+    .master-banner.incomplete {
+      background: #ffffff;
+      border-color: #7dd3fc;
+      box-shadow: 0 3px 8px rgba(2, 132, 199, 0.1);
+    }
+
+    .master-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: #b45309;
+    }
+
+    .master-banner.incomplete .master-title {
+      color: #0369a1;
+    }
+
+    .master-desc {
+      font-size: 12px;
+      font-weight: 700;
+      color: #475569;
+      margin-top: 3px;
+    }
+
+    .gear-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      padding-bottom: 16px;
+    }
+
+    .gear-card {
+      background: #ffffff;
+      border: 3px solid #bae6fd;
+      border-radius: 18px;
+      padding: 9px 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      transition: all 0.15s;
+      box-shadow: 0 3px 0 #bae6fd;
+    }
+
+    .gear-card:active {
+      transform: scale(0.98);
+    }
+
+    .gear-card.checked {
+      background: #f0fdf4;
+      border-color: #22c55e;
+      box-shadow: 0 3px 0 #16a34a;
+    }
+
+    .gear-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      background: #e0f2fe;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .gear-card.checked .gear-icon {
+      background: #dcfce7;
+    }
+
+    .gear-info {
+      flex: 1;
+    }
+
+    .gear-name {
+      font-size: 14px;
+      font-weight: 800;
+      color: #0f172a;
+    }
+
+    .gear-desc {
+      font-size: 11px;
+      font-weight: 700;
+      color: #475569;
+      margin-top: 2px;
+      line-height: 1.3;
+    }
+
+    .gear-check {
+      background: #e2e8f0;
+      color: #64748b;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 6px 9px;
+      border-radius: 12px;
+      text-align: center;
+      flex-shrink: 0;
+      min-width: 64px;
+      white-space: pre-line;
+    }
+
+    .gear-card.checked .gear-check {
+      background: #22c55e;
+      color: #ffffff;
+    }
+
+    /* 下部ナビゲーション */
+    .bottom-nav {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      background: #ffffff;
+      border-top: 3px solid #bae6fd;
+      padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px));
+      gap: 6px;
+      flex-shrink: 0;
+      z-index: 20;
+    }
+
+    .nav-btn {
+      border: none;
+      background: transparent;
+      border-radius: 16px;
+      padding: 6px 4px;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 800;
+      color: #64748b;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      transition: all 0.15s;
+    }
+
+    .nav-btn .nav-icon {
+      font-size: 20px;
+      line-height: 1;
+    }
+
+    .nav-btn.active {
+      background: #e0f2fe;
+      color: #0284c7;
+    }
+
+    /* モーダル共通 */
+    .modal-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      z-index: 50;
+      backdrop-filter: blur(3px);
+    }
+
+    .modal-backdrop.show {
+      display: flex;
+      animation: fadeIn 0.2s ease-out;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 390px;
+      background: #ffffff;
+      border-radius: 26px;
+      border: 5px solid #38bdf8;
+      padding: 14px;
+      text-align: center;
+      position: relative;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+      animation: popIn 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+      max-height: 93%;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    /* しかけ・エサ選択モーダル専用 */
+    .tackle-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin: 8px 0 10px;
+    }
+
+    .tackle-tab-btn {
+      border: 2px solid #bae6fd;
+      background: #f0f9ff;
+      color: #0369a1;
+      border-radius: 14px;
+      padding: 8px 6px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .tackle-tab-btn.active {
+      background: #0284c7;
+      color: #ffffff;
+      border-color: #0369a1;
+    }
+
+    .combo-guide {
+      background: linear-gradient(135deg, #fef9c3, #fde68a);
+      border: 2px solid #f59e0b;
+      border-radius: 16px;
+      padding: 8px 10px;
+      margin-bottom: 10px;
+      text-align: left;
+    }
+
+    .combo-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: #b45309;
+    }
+
+    .combo-desc {
+      font-size: 11px;
+      font-weight: 700;
+      color: #78350f;
+      margin-top: 2px;
+      line-height: 1.35;
+    }
+
+    .tackle-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 12px;
+      text-align: left;
+    }
+
+    .tackle-item {
+      border: 3px solid #e2e8f0;
+      background: #f8fafc;
+      border-radius: 16px;
+      padding: 9px 10px;
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      cursor: pointer;
+      transition: all 0.12s;
+    }
+
+    .tackle-item.selected {
+      border-color: #f97316;
+      background: #fff7ed;
+      box-shadow: 0 3px 0 #fdba74;
+    }
+
+    .tackle-svg {
+      width: 56px;
+      height: 56px;
+      background: #ffffff;
+      border-radius: 12px;
+      border: 2px solid #e2e8f0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .tackle-item.selected .tackle-svg {
+      border-color: #fdba74;
+    }
+
+    .tackle-body {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .tackle-name {
+      font-size: 13px;
+      font-weight: 800;
+      color: #0f172a;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+    }
+
+    .tackle-selected-mark {
+      background: #f97316;
+      color: #ffffff;
+      font-size: 10px;
+      padding: 2px 6px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+
+    .tackle-badge {
+      display: inline-block;
+      background: #e0f2fe;
+      color: #0369a1;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      margin: 3px 0;
+    }
+
+    .tackle-memo {
+      font-size: 11px;
+      font-weight: 700;
+      color: #475569;
+      line-height: 1.35;
+    }
+
+    .modal-badge {
+      display: inline-block;
+      background: #fef08a;
+      color: #b45309;
+      border: 2px solid #f59e0b;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 3px 12px;
+      border-radius: 999px;
+      margin-bottom: 5px;
+    }
+
+    .modal-title {
+      font-size: 18px;
+      font-weight: 800;
+      color: #0284c7;
+      margin-bottom: 4px;
+    }
+
+    /* 図鑑風リアル魚表示パネル */
+    .modal-fish-stage {
+      background: linear-gradient(180deg, #f8fafc 0%, #e0f2fe 100%);
+      border: 2px solid #bae6fd;
+      border-radius: 20px;
+      padding: 10px 8px;
+      margin: 8px 0;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 132px;
+      box-shadow: inset 0 2px 8px rgba(2, 132, 199, 0.08);
+    }
+
+    .modal-fish-stage svg {
+      max-width: 100%;
+      height: auto;
+      filter: drop-shadow(0 6px 8px rgba(15, 23, 42, 0.14));
+    }
+
+    .modal-fish-name {
+      font-size: 20px;
+      font-weight: 800;
+      color: #0f172a;
+    }
+
+    .modal-fish-stats {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 6px;
+      margin: 6px 0 8px;
+      flex-wrap: wrap;
+    }
+
+    .stat-pill {
+      background: #f1f5f9;
+      color: #0369a1;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .new-record-pill {
+      background: #ef4444;
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      animation: pulseSoft 0.7s infinite;
+    }
+
+    .danger-alert {
+      background: #fef2f2;
+      border: 2px solid #ef4444;
+      color: #b91c1c;
+      border-radius: 14px;
+      padding: 7px 10px;
+      font-size: 12px;
+      font-weight: 800;
+      margin-bottom: 8px;
+      display: none;
+      text-align: left;
+      line-height: 1.4;
+    }
+
+    .danger-alert.warn {
+      background: #fff7ed;
+      border-color: #f97316;
+      color: #c2410c;
+    }
+
+    .danger-alert.show {
+      display: block;
+    }
+
+    .miwake-box {
+      background: #f0fdf4;
+      border: 2px solid #4ade80;
+      border-radius: 14px;
+      padding: 8px 10px;
+      text-align: left;
+      margin-bottom: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #14532d;
+      line-height: 1.4;
+    }
+
+    .study-box {
+      background: #eff6ff;
+      border: 2px solid #93c5fd;
+      border-radius: 14px;
+      padding: 7px 10px;
+      text-align: left;
+      margin-bottom: 8px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #1e3a8a;
+      line-height: 1.4;
+    }
+
+    .memo-box {
+      background: #fffbeb;
+      border: 2px solid #fde68a;
+      border-radius: 14px;
+      padding: 8px 10px;
+      text-align: left;
+      margin-bottom: 12px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #78350f;
+      line-height: 1.4;
+    }
+
+    .memo-box p + p {
+      margin-top: 5px;
+      padding-top: 5px;
+      border-top: 1px dashed #fcd34d;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+    }
+
+    @keyframes pulseSoft {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+    }
+
+    @keyframes pulseBtn {
+      from { transform: scale(1); }
+      to { transform: scale(1.03); }
+    }
+
+    @keyframes bounceHit {
+      from { transform: translateX(-50%) scale(1); }
+      to { transform: translateX(-50%) scale(1.06); }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.84); }
+      to { opacity: 1; transform: scale(1); }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- ヘッダー -->
+    <header class="header">
+      <div>
+        <div class="header-title">おやこで いこう！はじめての うみづり</div>
+        <div class="header-sub">リアル おさかな ずかんバン（ぜんぶで 16しゅるい）</div>
+      </div>
+      <button id="soundBtn" class="sound-btn" type="button" aria-label="おとのオンオフ">
+        <span id="soundIcon">🔊</span>
+        <span id="soundLabel">おと ON</span>
+      </button>
+    </header>
+
+    <!-- メインコンテンツ -->
+    <main class="main-content">
+      <!-- タブ1：つりをする -->
+      <section id="tab-play" class="tab-panel active">
+        <div class="stage-bar">
+          <button class="stage-btn active" data-stage="teibou" type="button">
+            <span>ていぼう</span>
+            <span class="sub">サビキづり</span>
+          </button>
+          <button class="stage-btn" data-stage="sunahama" type="button">
+            <span>すなはま</span>
+            <span class="sub">ちょいなげ</span>
+          </button>
+          <button class="stage-btn" data-stage="tsuribori" type="button">
+            <span>うみづりぼり</span>
+            <span class="sub">おおもの</span>
+          </button>
+        </div>
+
+        <!-- 現在のしかけ・エサ常設バー -->
+        <div class="equip-bar">
+          <div class="equip-info">
+            <div class="equip-row">
+              <span class="equip-tag">しかけ</span>
+              <span id="curRigLabel">ピンクスキン サビキ</span>
+            </div>
+            <div class="equip-row">
+              <span class="equip-tag bait">エサ</span>
+              <span id="curBaitLabel">チューブ アミエビ</span>
+            </div>
+          </div>
+          <button id="openTackleBtn" class="equip-btn" type="button">
+            かえる・<br>べんきょう
+          </button>
+        </div>
+
+        <div class="canvas-wrap" id="canvasWrap">
+          <canvas id="gameCanvas"></canvas>
+          <div id="powerBadge" class="power-badge">✨ あんぜん マスター！レアざかな UP！</div>
+          <div id="statusBanner" class="status-banner">エサを いれて はじめよう！</div>
+
+          <!-- ゲージオーバーレイ -->
+          <div id="gaugeOverlay" class="gauge-overlay">
+            <div class="gauge-label">
+              <span id="gaugeTitle">パワー</span>
+              <span id="gaugeValue">0%</span>
+            </div>
+            <div class="gauge-track">
+              <div id="gaugeFill" class="gauge-fill"></div>
+              <div id="gaugeMarker" class="gauge-marker"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="control-area">
+          <button id="actionBtn" class="action-btn orange" type="button">
+            🦐 エサを いれる！
+          </button>
+          <div id="hintText" class="hint-text">カゴに エサを いれて うみに おとそう！</div>
+        </div>
+      </section>
+
+      <!-- タブ2：おさかな ずかん -->
+      <section id="tab-zukan" class="tab-panel">
+        <div class="scroll-area">
+          <div class="summary-card">
+            <div class="summary-stat">
+              <div class="label">ずかん コンプリート</div>
+              <div class="val"><span id="zukanCount">0</span> / 16 しゅるい</div>
+            </div>
+            <div class="summary-divider"></div>
+            <div class="summary-stat">
+              <div class="label">クーラーボックス</div>
+              <div class="val"><span id="coolerCount">0</span> ひき</div>
+            </div>
+          </div>
+          <div id="zukanGrid" class="zukan-grid"></div>
+          <div class="reset-wrap">
+            <button id="resetOpenBtn" class="reset-btn" type="button">データを リセットする</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- タブ3：もちもの チェック -->
+      <section id="tab-gear" class="tab-panel">
+        <div class="scroll-area">
+          <div id="masterBanner" class="master-banner incomplete">
+            <div id="masterTitle" class="master-title">うみに いく じゅんびを しよう！</div>
+            <div id="masterDesc" class="master-desc">8つ ぜんぶ チェックすると レアざかなが つれやすくなるよ！</div>
+          </div>
+          <div id="gearList" class="gear-list"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- 下部ナビゲーション -->
+    <nav class="bottom-nav">
+      <button class="nav-btn active" data-tab="play" type="button">
+        <span class="nav-icon">🎣</span>
+        <span>つりをする</span>
+      </button>
+      <button class="nav-btn" data-tab="zukan" type="button">
+        <span class="nav-icon">🐟</span>
+        <span id="navZukanLabel">ずかん (0/16)</span>
+      </button>
+      <button class="nav-btn" data-tab="gear" type="button">
+        <span class="nav-icon">🎒</span>
+        <span>もちもの (0/8)</span>
+      </button>
+    </nav>
+
+    <!-- しかけ・エサ 選択＆べんきょうモーダル -->
+    <div id="tackleModal" class="modal-backdrop">
+      <div class="modal-card">
+        <div id="tackleStageBadge" class="modal-badge">ていぼう（サビキづり）</div>
+        <div class="modal-title">しかけ と エサ を えらぼう！</div>
+
+        <div id="comboGuide" class="combo-guide">
+          <div id="comboTitle" class="combo-title">★ きほん バッチリ！</div>
+          <div id="comboDesc" class="combo-desc">はじめてでも あんしんして いろんな さかなが つれるよ！</div>
+        </div>
+
+        <div class="tackle-tabs">
+          <button id="tackleTabRig" class="tackle-tab-btn active" type="button">🎣 しかけ（3つ）</button>
+          <button id="tackleTabBait" class="tackle-tab-btn" type="button">🦐 エサ（3つ）</button>
+        </div>
+
+        <div id="tackleList" class="tackle-list"></div>
+
+        <button id="closeTackleBtn" class="action-btn green" type="button" style="font-size:15px; padding:11px;">
+          これで つりに いく！
+        </button>
+      </div>
+    </div>
+
+    <!-- リザルトモーダル -->
+    <div id="resultModal" class="modal-backdrop">
+      <div class="modal-card">
+        <div id="resultBadge" class="modal-badge">やったね！</div>
+        <div id="resultTitle" class="modal-title">おさかな ゲット！</div>
+        <div id="resultFishStage" class="modal-fish-stage"></div>
+        <div id="resultFishName" class="modal-fish-name">カタクチイワシ</div>
+        <div class="modal-fish-stats">
+          <span id="resultSize" class="stat-pill">12 cm</span>
+          <span id="resultRarity" class="stat-pill">★</span>
+          <span id="resultPlace" class="stat-pill">ていぼう</span>
+          <span id="resultNewRecord" class="new-record-pill" style="display:none;">NEW！</span>
+        </div>
+        <div id="resultDangerAlert" class="danger-alert"></div>
+        <div id="resultMiwakeBox" class="miwake-box"></div>
+        <div id="resultStudyBox" class="study-box"></div>
+        <div id="resultMemo" class="memo-box"></div>
+        <button id="saveCoolerBtn" class="action-btn green" type="button" style="font-size:15px; padding:12px;">
+          🧊 クーラーボックスに いれる！
+        </button>
+      </div>
+    </div>
+
+    <!-- ずかん詳細・ヒントモーダル -->
+    <div id="detailModal" class="modal-backdrop">
+      <div class="modal-card">
+        <div id="detailRarity" class="modal-badge">★</div>
+        <div id="detailFishStage" class="modal-fish-stage"></div>
+        <div id="detailFishName" class="modal-fish-name">カタクチイワシ</div>
+        <div id="detailStatsWrap" class="modal-fish-stats">
+          <span id="detailMaxSize" class="stat-pill">さいだい 15 cm</span>
+          <span id="detailCount" class="stat-pill">3 ひき つったよ</span>
+          <span id="detailPlace" class="stat-pill">ていぼう</span>
+        </div>
+        <div id="detailDangerAlert" class="danger-alert"></div>
+        <div id="detailMiwakeBox" class="miwake-box" style="display:none;"></div>
+        <div id="detailMemo" class="memo-box"></div>
+        <button id="closeDetailBtn" class="action-btn blue" type="button" style="font-size:15px; padding:11px;">
+          とじる
+        </button>
+      </div>
+    </div>
+
+    <!-- リセット確認モーダル（2段階確認） -->
+    <div id="resetModal" class="modal-backdrop">
+      <div class="modal-card">
+        <div id="resetModalTitle" class="modal-title" style="color:#dc2626;">データを けしますか？</div>
+        <p id="resetModalDesc" style="font-size:13px; font-weight:700; color:#475569; margin:10px 0 16px; line-height:1.5;">
+          ずかんや クーラーボックスの きろくが<br>さいしょからに なります。
+        </p>
+        <div class="modal-actions">
+          <button id="cancelResetBtn" class="action-btn blue" type="button" style="font-size:14px; padding:11px;">
+            やめる
+          </button>
+          <button id="confirmResetBtn" class="action-btn red" type="button" style="font-size:14px; padding:11px; animation:none;">
+            つぎへ
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================
+       1. ステージごとの しかけ3種 & エサ3種 データ（かんじゼロ）
+       ========================================================= */
+    const STAGE_NAMES = {
+      teibou: 'ていぼう（サビキづり）',
+      sunahama: 'すなはま（ちょいなげ）',
+      tsuribori: 'うみづりぼり（おおもの）'
+    };
+
+    const TACKLE_DATA = {
+      teibou: {
+        rigs: [
+          {
+            id: 'pink_sabiki',
+            name: 'ピンクスキン サビキ',
+            badge: '★ イワシ・マアジに ぴったり！',
+            memo: 'ピンクの ぎじエサが アミエビに そっくり！カタクチイワシ・マイワシ・マアジが どんどん つれるよ。',
+            color: '#f472b6'
+          },
+          {
+            id: 'mamakari_sabiki',
+            name: 'ママカリ サビキ',
+            badge: '★★ キラキラで 2〜3びき UP！',
+            memo: 'キラキラ ひかる フィルムつき！サッパや マサバ、マイワシが たくさん よってくるよ。',
+            color: '#facc15'
+          },
+          {
+            id: 'doutuki',
+            name: 'どうつき しかけ',
+            badge: '★★★ おおきな アジ・サバねらい！',
+            memo: 'エサを はりに つけて そこを ねらう しかけ！おおきな マアジや マサバが つれやすいよ。',
+            color: '#ef4444'
+          }
+        ],
+        baits: [
+          {
+            id: 'tube_ami',
+            name: 'チューブ アミエビ',
+            badge: '★ てが よごれない・かんたん',
+            memo: 'てが よごれず いいにおい！カゴに しぼるだけで かんたんに つかえるよ。',
+            particleColor: 'rgba(251, 146, 60, 0.9)'
+          },
+          {
+            id: 'block_ami',
+            name: 'ブロック アミエビ',
+            badge: '★★ さかなが すごく あつまる！',
+            memo: 'こおらせた つぶが パッと ひろがる！イワシや サッパが すごく あつまって ヒットが はやいよ。',
+            particleColor: 'rgba(244, 63, 94, 0.9)'
+          },
+          {
+            id: 'okiami_t',
+            name: 'おきあみ',
+            badge: '★★★ おおきめ・マサバ UP！',
+            memo: 'おおきな エビの エサ！おおきな マアジや マサバが だいちゅうもくするよ。',
+            particleColor: 'rgba(250, 204, 21, 0.9)'
+          }
+        ]
+      },
+      sunahama: {
+        rigs: [
+          {
+            id: 'jet_tenbin',
+            name: 'ジェットてんびん 2ほんばり',
+            badge: '★ シロギス・マハゼ きほん！',
+            memo: 'ハネが ついていて うきあがりやすく、いしに ひっかかりにくいよ！シロギス・マハゼに ぴったり。',
+            color: '#ef4444'
+          },
+          {
+            id: 'l_tenbin',
+            name: 'Lがた てんびん',
+            badge: '★★ とおくまで とぶ・カレイ UP！',
+            memo: 'まっすぐ とおくまで とびやすい！ひろい すなはまの おくに いる イシモチや マコガレイを ねらえるよ。',
+            color: '#38bdf8'
+          },
+          {
+            id: 'bukkomi',
+            name: 'ぶっこみ しかけ',
+            badge: '★★★ おおもの・そこの さかな！',
+            memo: 'おもりを そこに おいて じっくり まつ しかけ！イシモチ・マコガレイ・メゴチが ねらえるよ。',
+            color: '#f97316'
+          }
+        ],
+        baits: [
+          {
+            id: 'jarime',
+            name: 'ジャリメ',
+            badge: '★★ シロギス だいすき！',
+            memo: 'ほそくて くねくね うごくから、くちの ちいさい シロギスが だいすき！サイズも アップするよ。',
+            particleColor: 'rgba(251, 146, 60, 0.9)'
+          },
+          {
+            id: 'power_isome',
+            name: 'パワーイソメ',
+            badge: '★ むしが にがてでも OK！',
+            memo: 'じんこうエサだから むしが にがてでも さわれる！マハゼや シロギス、メゴチが よく つれるよ。',
+            particleColor: 'rgba(244, 114, 182, 0.9)'
+          },
+          {
+            id: 'aoisome',
+            name: 'アオイソメ',
+            badge: '★★★ マコガレイ・イシモチ UP！',
+            memo: 'おおきくて げんきな エサ！マコガレイや イシモチなど おおきな さかなを ねらうときに きくよ。',
+            particleColor: 'rgba(34, 197, 94, 0.9)'
+          }
+        ]
+      },
+      tsuribori: {
+        rigs: [
+          {
+            id: 'ukizuri',
+            name: 'ウキづり しかけ',
+            badge: '★ あわせやすい・マダイきほん',
+            memo: 'ウキが しずむのが よく みえて わかりやすい！あわせる タイミングが ひろくて マダイに ぴったり。',
+            color: '#ef4444'
+          },
+          {
+            id: 'myakuzuri',
+            name: 'みゃくづり しかけ',
+            badge: '★★ シマアジ・カサゴ UP！',
+            memo: 'ウキなしで さおさきの コツコツを かんじる しかけ！かべぎわの シマアジや カサゴを ねらうよ。',
+            color: '#22c55e'
+          },
+          {
+            id: 'oyogase',
+            name: 'およがせ しかけ',
+            badge: '★★★ カンパチ・ヒラメ ゆうり！',
+            memo: 'ふとい いとと おおきな はり！つよい ヒキの カンパチや ヒラメに まけない さいきょう しかけ！',
+            color: '#6366f1'
+          }
+        ],
+        baits: [
+          {
+            id: 'okiami_b',
+            name: 'おきあみ',
+            badge: '★ マダイ・カサゴに ばんのう',
+            memo: 'いろんな さかなが すきな ばんのうエサ！テンポよく マダイや カサゴが つれるよ。',
+            particleColor: 'rgba(251, 146, 60, 0.95)'
+          },
+          {
+            id: 'ebi_dango',
+            name: 'むきエビ・だんご',
+            badge: '★★ マダイ・シマアジ だいすき！',
+            memo: 'めだつ ダンゴと むきエビ！マダイや シマアジが だいすきな ていばんエサだよ。',
+            particleColor: 'rgba(250, 204, 21, 0.95)'
+          },
+          {
+            id: 'iki_aji',
+            name: 'いきアジ',
+            badge: '★★★ カンパチ・ヒラメ だいチャンス！',
+            memo: 'いきた アジを つけるよ！カンパチや ヒラメが ガブッと とびつく おおもの せんようエサ！',
+            particleColor: 'rgba(56, 189, 248, 0.95)'
+          }
+        ]
+      }
+    };
+
+    /* =========================================================
+       2. 全16種 リアル図鑑おさかなデータ（かんじゼロ）
+       ========================================================= */
+    const FISH_DATA = [
+      // ていぼう（5種 + ゴンズイ）
+      {
+        id: 'katakuchi', name: 'カタクチイワシ', stage: 'teibou', rarity: 1, minCm: 8, maxCm: 14, danger: 'none',
+        hintRig: 'ピンクスキン サビキ', hintBait: 'チューブ アミエビ',
+        miwake: 'めの うしろまで おおきく さけた したむきの くちと、ピカピカの ぎんいろの からだが めじるし！',
+        cook: 'まるごと からあげに すると サクサク おいしいよ！',
+        alertText: ''
+      },
+      {
+        id: 'maiwashi', name: 'マイワシ', stage: 'teibou', rarity: 1, minCm: 14, maxCm: 22, danger: 'none',
+        hintRig: 'ピンクスキン サビキ', hintBait: 'ブロック アミエビ',
+        miwake: 'からだの よこに くろい まるい てんてんが 7つ くらい ならんでいるよ（ななつぼし）！',
+        cook: 'しおやきや つみれじる、フライに すると さいこう！',
+        alertText: ''
+      },
+      {
+        id: 'sappa', name: 'サッパ', stage: 'teibou', rarity: 1, minCm: 11, maxCm: 18, danger: 'none',
+        hintRig: 'ママカリ サビキ', hintBait: 'ブロック アミエビ',
+        miwake: 'ひらべったくて ぎんいろに ピカピカ！おなかが ギザギザ しているのが とくちょうだよ。',
+        cook: 'からあげや ママカリ（すじめ）が とっても おいしいよ！',
+        alertText: ''
+      },
+      {
+        id: 'maaji', name: 'マアジ', stage: 'teibou', rarity: 2, minCm: 15, maxCm: 28, danger: 'none',
+        hintRig: 'ピンクスキン サビキ', hintBait: 'おきあみ',
+        miwake: 'しっぽの ちかくに ギザギザの せん（ゼンゴ）が あるよ！きいろっぽい しっぽも めじるし！',
+        cook: 'アジフライや からあげ、なめろうに すると さいこう！',
+        alertText: ''
+      },
+      {
+        id: 'masaba', name: 'マサバ', stage: 'teibou', rarity: 2, minCm: 20, maxCm: 35, danger: 'warn',
+        hintRig: 'ママカリ サビキ', hintBait: 'おきあみ',
+        miwake: 'せなかの なみうつ サバもようと、しっぽの つけねの ちいさな ヒレ（しょうりき）が とくちょう！',
+        cook: 'たつたあげや しおやき、みそにに すると おいしいよ！',
+        alertText: '⚠️ ちゅうい！げんきに あばれるから フィッシュグリップで つかもう！'
+      },
+
+      // すなはま（5種 + ゴンズイ）
+      {
+        id: 'shirogisu', name: 'シロギス', stage: 'sunahama', rarity: 1, minCm: 13, maxCm: 25, danger: 'none',
+        hintRig: 'ジェットてんびん 2ほんばり', hintBait: 'ジャリメ',
+        miwake: 'ほそながくて すきとおる パールピンクの からだ！とがった くちさきが うみの じょおうだよ。',
+        cook: 'てんぷらに すると ふわふわで ほっぺが おちるよ！',
+        alertText: ''
+      },
+      {
+        id: 'megochi', name: 'メゴチ', stage: 'sunahama', rarity: 1, minCm: 12, maxCm: 21, danger: 'warn',
+        hintRig: 'ぶっこみ しかけ', hintBait: 'パワーイソメ',
+        miwake: 'ひらべったい ちゃいろの からだと、おおきく ひろがった むなびれ！えらに するどい トゲが あるよ。',
+        cook: 'てんぷらに すると ぷりぷりで すごく おいしいよ！',
+        alertText: '⚠️ トゲ ちゅうい！えらに するどい トゲが あるから フィッシュグリップで つかもう！'
+      },
+      {
+        id: 'mahaze', name: 'マハゼ', stage: 'sunahama', rarity: 1, minCm: 10, maxCm: 19, danger: 'none',
+        hintRig: 'ジェットてんびん 2ほんばり', hintBait: 'パワーイソメ',
+        miwake: 'うえむきに つきでた まんまるの めと、まるっこい しっぽ、ちゃいろの まだらもようが めじるし！',
+        cook: 'てんぷらや からあげに すると とっても おいしいよ！',
+        alertText: ''
+      },
+      {
+        id: 'ishimochi', name: 'イシモチ', stage: 'sunahama', rarity: 2, minCm: 20, maxCm: 34, danger: 'none',
+        hintRig: 'Lがた てんびん', hintBait: 'アオイソメ',
+        miwake: 'ぎんいろの からだで、えらぶたの うしろに くろっぽい てんが あるよ！つれると グーグー なくよ。',
+        cook: 'しおやきや フライに すると ふわふわで おいしいよ！',
+        alertText: ''
+      },
+      {
+        id: 'makogarei', name: 'マコガレイ', stage: 'sunahama', rarity: 3, minCm: 24, maxCm: 42, danger: 'none',
+        hintRig: 'Lがた てんびん', hintBait: 'アオイソメ',
+        miwake: '「ひだりヒラメに みぎカレイ」！めが みぎがわに よっていて、おちょぼぐちなのが カレイだよ！',
+        cook: 'につけや からあげに すると さいこうの ごちそう！',
+        alertText: ''
+      },
+
+      // うみづりぼり（5種）
+      {
+        id: 'kasago', name: 'カサゴ', stage: 'tsuribori', rarity: 2, minCm: 16, maxCm: 28, danger: 'warn',
+        hintRig: 'みゃくづり しかけ', hintBait: 'おきあみ',
+        miwake: 'おおきな あたまと くち、あかちゃいろの からだに しろい てんてん！せびれに トゲが あるよ。',
+        cook: 'みそしるや につけ、からあげに すると いい だしが でるよ！',
+        alertText: '⚠️ トゲ ちゅうい！せびれに トゲが あるから フィッシュグリップで つかもう！'
+      },
+      {
+        id: 'madai', name: 'マダイ', stage: 'tsuribori', rarity: 2, minCm: 30, maxCm: 50, danger: 'none',
+        hintRig: 'ウキづり しかけ', hintBait: 'むきエビ・だんご',
+        miwake: 'ピンクの からだに あおい てんてんが きらきら！しっぽの ふちが くろいのも めじるしだよ。',
+        cook: 'たいめしや しおやき、おさしみで おいわいだ！',
+        alertText: ''
+      },
+      {
+        id: 'kanpachi', name: 'カンパチ', stage: 'tsuribori', rarity: 3, minCm: 45, maxCm: 72, danger: 'none',
+        hintRig: 'およがせ しかけ', hintBait: 'いきアジ',
+        miwake: 'めを ななめに とおる こい ちゃいろの ライン（まえから みると ハのじ）と、するどい しっぽ！',
+        cook: 'おさしみや てりやきに すると ぜっぴんだよ！',
+        alertText: ''
+      },
+      {
+        id: 'shimaaji', name: 'シマアジ', stage: 'tsuribori', rarity: 3, minCm: 32, maxCm: 48, danger: 'none',
+        hintRig: 'みゃくづり しかけ', hintBait: 'むきエビ・だんご',
+        miwake: 'ぎんいろの からだの まんなかを はしる きいろい ふとい ラインと、えらの うえの くろい てん！',
+        cook: 'おさしみに すると さいこうの ごちそうだよ！',
+        alertText: ''
+      },
+      {
+        id: 'hirame', name: 'ヒラメ', stage: 'tsuribori', rarity: 3, minCm: 38, maxCm: 62, danger: 'warn',
+        hintRig: 'およがせ しかけ', hintBait: 'いきアジ',
+        miwake: '「ひだりヒラメに みぎカレイ」！めが ひだりがわに よっていて、おおきな くちに するどい はが あるよ！',
+        cook: 'おさしみや ムニエル、えんがわが とっても おいしいよ！',
+        alertText: '⚠️ はに ちゅうい！するどい はが あるから くちに てを いれないでね！'
+      },
+
+      // きけんざかな（ていぼう・すなはまで たまにつれる）
+      {
+        id: 'gonzui', name: 'ゴンズイ（きけん！）', stage: 'teibou', rarity: 2, minCm: 14, maxCm: 22, danger: 'danger',
+        hintRig: 'どうつき しかけ', hintBait: 'おきあみ',
+        miwake: 'くろっぽい からだに きいろい 2ほんの ラインと、くちの まわりの 8ほんの ひげ！ぜったい さわらないで！',
+        cook: 'どくの トゲを きりおとせば たべられるけど、パパでも さわらず うみに かえそう！',
+        alertText: '☠️ どくトゲ きけん！せびれと むなびれに つよい どくが あるよ！ぜったい てで さわらず プライヤーで はずそう！'
+      }
+    ];
+
+    /* =========================================================
+       3. もちものチェックデータ（8こうもく・かんじゼロ）
+       ========================================================= */
+    const GEAR_DATA = [
+      { id: 'jacket', name: 'ライフジャケット', desc: 'うみでは ぜったい きよう！', icon: 'vest' },
+      { id: 'hat', name: 'ぼうし', desc: 'おひさまから あたまを まもろう！', icon: 'hat' },
+      { id: 'cooler', name: 'クーラーボックス', desc: 'さかなを つめたく もってかえろう！いすにも なるよ！', icon: 'cooler' },
+      { id: 'bucket', name: 'みずくみ バケツ', desc: 'つった さかなを みたり てを あらおう！', icon: 'bucket' },
+      { id: 'grip', name: 'フィッシュグリップ', desc: 'トゲのある さかなも あんぜんに つかめるよ！', icon: 'grip' },
+      { id: 'plier', name: 'プライヤー', desc: 'さかなの くちから はりを あんぜんに はずせるよ！', icon: 'plier' },
+      { id: 'towel', name: 'タオル', desc: 'ぬれた てや よごれを きれいに ふこう！', icon: 'towel' },
+      { id: 'drink', name: 'のみもの', desc: 'のどが かわく まえに こまめに のもう！', icon: 'drink' }
+    ];
+
+    /* =========================================================
+       4. 全16種 本格魚類図鑑クオリティ リアルSVG生成
+          viewBox="0 0 320 160" / ID衝突防止のuid付き
+       ========================================================= */
+    let svgUidCounter = 0;
+
+    function createFishSVG(fish, width = 260) {
+      const uid = `f${++svgUidCounter}`;
+      const h = Math.round(width * 0.5);
+      const id = fish.id;
+
+      // 共通のリアルな目パーツ
+      const realEye = (cx, cy, r, iris = '#e2e8f0') => `
+        <circle cx="${cx}" cy="${cy}" r="${r}" fill="${iris}" stroke="#1e293b" stroke-width="1.2"/>
+        <circle cx="${cx}" cy="${cy}" r="${r * 0.62}" fill="#0f172a"/>
+        <circle cx="${cx - r * 0.25}" cy="${cy - r * 0.25}" r="${r * 0.24}" fill="#ffffff" opacity="0.95"/>
+        <circle cx="${cx + r * 0.2}" cy="${cy + r * 0.2}" r="${r * 0.12}" fill="#ffffff" opacity="0.6"/>
+      `;
+
+      let inner = '';
+
+      if (id === 'katakuchi') {
+        // 1. カタクチイワシ：細長い紡錘形、濃い青緑の背中、強い銀白色、目の後ろまで大きく裂けた下向きの口、深い尾の切れ込み
+        inner = `
+          <defs>
+            <linearGradient id="${uid}_body" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#0f4c81"/>
+              <stop offset="28%" stop-color="#2563eb"/>
+              <stop offset="46%" stop-color="#cbd5e1"/>
+              <stop offset="72%" stop-color="#f8fafc"/>
+              <stop offset="100%" stop-color="#cbd5e1"/>
+            </linearGradient>
+            <linearGradient id="${uid}_fin" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#94a3b8" stop-opacity="0.75"/>
+              <stop offset="100%" stop-color="#e2e8f0" stop-opacity="0.35"/>
+            </linearGradient>
+          </defs>
+          <!-- 尾びれ（深い切れ込み） -->
+          <path d="M52,80 L14,48 L28,80 L14,112 Z" fill="url(#${uid}_fin)" stroke="#475569" stroke-width="1.4" stroke-linejoin="round"/>
+          <!-- 背びれ -->
+          <path d="M138,56 L160,34 L176,56 Z" fill="url(#${uid}_fin)" stroke="#475569" stroke-width="1.2"/>
+          <!-- 臀びれ・腹びれ -->
+          <path d="M90,99 L106,114 L126,101 Z" fill="url(#${uid}_fin)" stroke="#64748b" stroke-width="1.1"/>
+          <path d="M168,103 L178,116 L188,103 Z" fill="url(#${uid}_fin)" stroke="#64748b" stroke-width="1.1"/>
+          <!-- 体本体 -->
+          <path d="M50,80 C76,55 150,50 232,58 C268,62 292,70 302,78 C295,85 278,94 242,100 C172,109 86,105 50,80 Z" fill="url(#${uid}_body)" stroke="#1e3a8a" stroke-width="1.6"/>
+          <!-- 銀白の強い光沢帯 -->
+          <path d="M58,80 C120,73 200,72 268,78 C210,87 125,88 58,80 Z" fill="#ffffff" opacity="0.55"/>
+          <!-- エラ蓋 -->
+          <path d="M236,61 C226,75 228,91 240,98" fill="none" stroke="#475569" stroke-width="1.8"/>
+          <!-- 胸びれ -->
+          <path d="M226,90 L194,104 L214,96 Z" fill="url(#${uid}_fin)" stroke="#64748b" stroke-width="1.1"/>
+          <!-- 目の後ろまで大きく裂けた下向きの口（カタクチの特徴） -->
+          <path d="M294,81 C282,88 265,91 250,89" fill="none" stroke="#1e293b" stroke-width="2.2" stroke-linecap="round"/>
+          <path d="M250,89 L258,85" fill="none" stroke="#1e293b" stroke-width="1.4"/>
+          ${realEye(274, 74, 7.5, '#f1f5f9')}
+        `;
+      } else if (id === 'maiwashi') {
+        // 2. マイワシ：カタクチよりやや体高あり、青背と銀腹、体側に7個の黒い丸い斑点（七つ星）
+        inner = `
+          <defs>
+            <linearGradient id="${uid}_body" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#0c4a6e"/>
+              <stop offset="32%" stop-color="#0284c7"/>
+              <stop offset="50%" stop-color="#e2e8f0"/>
+              <stop offset="78%" stop-color="#ffffff"/>
+              <stop offset="100%" stop-color="#cbd5e1"/>
+            </linearGradient>
+            <linearGradient id="${uid}_fin" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#64748b" stop-opacity="0.7"/>
+              <stop offset="100%" stop-color="#cbd5e1" stop-opacity="0.3"/>
+            </linearGradient>
+          </defs>
+          <path d="M54,80 L14,44 L30,80 L14,116 Z" fill="url(#${uid}_fin)" stroke="#334155" stroke-width="1.5"/>
+          <path d="M142,48 L166,26 L184,49 Z" fill="url(#${uid}_fin)" stroke="#334155" stroke-width="1.3"/>
+          <path d="M88,104 L106,120 L128,106 Z" fill="url(#${uid}_fin)" stroke="#64748b" stroke-width="1.1"/>
+          <path d="M164,108 L176,122 L188,108 Z" fill="url(#${uid}_fin)" stroke="#64748b" stroke-width="1.1"/>
+          <path d="M52,80 C80,46 156,42 238,54 C272,60 294,70 302,80 C292,92 268,102 232,107 C162,116 86,110 52,80 Z" fill="url(#${uid}_body)" stroke="#0f172a" stroke-width="1.6"/>
+          <!-- 七つ星（7個の黒い丸い斑点） -->
+          <g fill="#0f172a" opacity="0.82">
+            <circle cx="218" cy="69" r="3.4"/>
+            <circle cx="198" cy="67" r="3.6"/>
+            <circle cx="178" cy="66" r="3.7"/>
+            <circle cx="158" cy="66" r="3.6"/>
+            <circle cx="138" cy="68" r="3.4"/>
+            <circle cx="118" cy="70" r="3.1"/>
+            <circle cx="98" cy="73" r="2.8"/>
+          </g>
+          <!-- エラ蓋（放射状のすじ） -->
+          <path d="M238,56 C228,74 230,94 242,104" fill="none" stroke="#475569" stroke-width="1.8"/>
+          <path d="M239,76 L248,79 M239,82 L249,85 M240,88 L249,91" stroke="#64748b" stroke-width="1"/>
+          <path d="M228,94 L196,108 L218,98 Z" fill="url(#${uid}_fin)" stroke="#64748b" stroke-width="1.1"/>
+          <path d="M300,80 C290,83 280,84 272,82" fill="none" stroke="#1e293b" stroke-width="2" stroke-linecap="round"/>
+          ${realEye(274, 73, 7.5, '#f8fafc')}
+        `;
+      } else if (id === 'sappa') {
+        // 3. サッパ：平たく体高が高い銀白色の体、淡い青緑の背中、鋭く尖った背びれ、腹部のギザギザ
+        inner = `
+          <defs>
+            <linearGradient id="${uid}_body" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#0d9488"/>
+              <stop offset="22%" stop-color="#99f6e4"/>
+              <stop offset="45%" stop-color="#f8fafc"/>
+              <stop offset="80%" stop-color="#e2e8f0"/>
+              <stop offset="100%" stop-color="#cbd5e1"/>
+            </linearGradient>
+          </defs>
+          <path d="M56,82 L14,42 L34,82 L14,122 Z" fill="#cbd5e1" fill-opacity="0.7" stroke="#475569" stroke-width="1.4"/>
+          <!-- 鋭く尖った背びれ -->
+          <path d="M138,40 L166,14 L182,42 Z" fill="#94a3b8" fill-opacity="0.75" stroke="#334155" stroke-width="1.3"/>
+          <path d="M84,112 L104,126 L132,118 Z" fill="#cbd5e1" fill-opacity="0.65" stroke="#64748b" stroke-width="1.1"/>
+          <!-- 体高のある平たい体＋腹部のギザギザ -->
+          <path d="M54,82 C82,36 158,32 236,48 C270,56 292,68 300,80 C292,94 268,112 232,120 L224,118 L216,122 L208,119 L200,123 L192,120 L184,124 L176,120 L168,123 L160,119 L152,122 L144,118 C110,118 76,106 54,82 Z" fill="url(#${uid}_body)" stroke="#334155" stroke-width="1.6"/>
+          <path d="M236,50 C224,74 226,100 240,116" fill="none" stroke="#475569" stroke-width="1.8"/>
+          <path d="M226,96 L194,112 L216,102 Z" fill="#e2e8f0" fill-opacity="0.7" stroke="#64748b" stroke-width="1.1"/>
+          <path d="M298,80 C288,84 278,84 272,81" fill="none" stroke="#1e293b" stroke-width="2" stroke-linecap="round"/>
+          ${realEye(274, 72, 8.2, '#f8fafc')}
+        `;
+      } else if (id === 'maaji') {
+        // 4. マアジ：青緑〜黄緑の背中、銀色の腹、体側後部にカーブして尾まで続くギザギザのゼンゴ、鮮やかな黄色みの尾びれ
+        inner = `
+          <defs>
+            <linearGradient id="${uid}_body" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#15803d"/>
+              <stop offset="28%" stop-color="#84cc16"/>
+              <stop offset="48%" stop-color="#fef9c3"/>
+              <stop offset="72%" stop-color="#f8fafc"/>
+              <stop offset="100%" stop-color="#cbd5e1"/>
+            </linearGradient>
+            <linearGradient id="${uid}_tail" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#eab308"/>
+              <stop offset="100%" stop-color="#fef08a"/>
+            </linearGradient>
+          </defs>
+          <!-- 黄色みの鋭い尾びれ -->
+          <path d="M54,80 L12,40 L30,80 L12,120 Z" fill="url(#${uid}_tail)" stroke="#854d0e" stroke-width="1.5" stroke-linejoin="round"/>
+          <!-- 第1・第2背びれ -->
+          <path d="M168,45 L186,24 L206,46 Z" fill="#bef264" fill-opacity="0.8" stroke="#3f6212" stroke-width="1.2"/>
+          <path d="M84,60 L100,44 L164,45 L164,54 Z" fill="#d9f99d" fill-opacity="0.75" stroke="#3f6212" stroke-width="1.2"/>
+          <!-- 臀びれ・腹びれ -->
+          <path d="M86,100 L102,116 L160,112 L156,104 Z" fill="#e2e8f0" fill-opacity="0.75" stroke="#64748b" stroke-width="1.2"/>
+          <path d="M188,108 L198,122 L210,108 Z" fill="#e2e8f0" fill-opacity="0.75" stroke="#64748b" stroke-width="1.1"/>
+          <!-- 本体 -->
+          <path d="M52,80 C78,48 148,40 232,50 C268,56 292,68 302,80 C292,94 266,106 228,110 C154,116 84,108 52,80 Z" fill="url(#${uid}_body)" stroke="#1e293b" stroke-width="1.6"/>
+          <!-- 特徴的なゼンゴ（稜鱗：大きくカーブして尾まで続くギザギザ） -->
+          <path d="M234,66 C204,64 176,72 158,82 L58,82" fill="none" stroke="#4d7c0f" stroke-width="2.2"/>
+          <path d="M156,82 l-5,-4 l-5,8 l-5,-8 l-5,8 l-5,-8 l-5,8 l-5,-8 l-5,8 l-5,-8 l-5,8 l-5,-8 l-5,8 l-5,-8 l-5,8 l-5,-8 l-5,8 l-5,-8 l-5,8 l-5,-4" fill="none" stroke="#365314" stroke-width="1.8" stroke-linejoin="round"/>
+          <!-- エラ蓋と黒い点 -->
+          <path d="M236,52 C226,74 228,96 240,107" fill="none" stroke="#475569" stroke-width="1.8"/>
+          <circle cx="236" cy="66" r="3" fill="#0f172a"/>
+          <!-- 鎌形の胸びれ -->
+          <path d="M226,86 C206,96 184,104 174,106 C194,94 210,84 226,82 Z" fill="#fef08a" fill-opacity="0.8" stroke="#854d0e" stroke-width="1.2"/>
+          <path d="M300,80 C290,84 278,85 268,82" fill="none" stroke="#1e293b" stroke-width="2" stroke-linecap="round"/>
+          ${realEye(274, 72, 8, '#fef9c3')}
+        `;
+      } else if (id === 'masaba') {
+        // 5. マサバ：流線型の紡錘形、濃い青緑〜藍色の波打つサバ模様、銀白色の腹、尾の付け根上下の小離鰭
+        inner = `
+          <defs>
+            <linearGradient id="${uid}_body" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#0f172a"/>
+              <stop offset="28%" stop-color="#0284c7"/>
+              <stop offset="48%" stop-color="#38bdf8"/>
+              <stop offset="56%" stop-color="#f8fafc"/>
+              <stop offset="100%" stop-color="#cbd5e1"/>
+            </linearGradient>
+            <clipPath id="${uid}_clip">
+              <path d="M52,80 C82,48 156,44 238,54 C272,58 294,70 304,80 C294,92 268,104 232,108 C156,114 82,108 52,80 Z"/>
+            </clipPath>
+          </defs>
+          <!-- 尾びれ -->
+          <path d="M54,80 L12,42 L32,80 L12,118 Z" fill="#475569" fill-opacity="0.85" stroke="#1e293b" stroke-width="1.5"/>
+          <!-- 小離鰭（上下に5個ずつ） -->
+          <g fill="#64748b" stroke="#1e293b" stroke-width="0.9">
+            <polygon points="64,71 69,63 73,69"/><polygon points="75,67 80,59 84,65"/><polygon points="86,63 91,55 95,61"/><polygon points="97,60 102,52 106,58"/>
+            <polygon points="64,89 69,97 73,91"/><polygon points="75,93 80,101 84,95"/><polygon points="86,97 91,105 95,99"/><polygon points="97,100 102,108 106,102"/>
+          </g>
+          <!-- 第1・第2背びれ -->
+          <path d="M174,47 L194,24 L212,49 Z" fill="#64748b" fill-opacity="0.8" stroke="#1e293b" stroke-width="1.2"/>
+          <path d="M112,56 L126,38 L142,52 Z" fill="#64748b" fill-opacity="0.75" stroke="#1e293b" stroke-width="1.2"/>
+          <path d="M112,104 L126,120 L142,108 Z" fill="#cbd5e1" fill-opacity="0.8" stroke="#475569" stroke-width="1.1"/>
+          <!-- 本体 -->
+          <path d="M52,80 C82,48 156,44 238,54 C272,58 294,70 304,80 C294,92 268,104 232,108 C156,114 82,108 52,80 Z" fill="url(#${uid}_body)" stroke="#0f172a" stroke-width="1.6"/>
+          <!-- サバ模様（波打つ虫食い縞模様） -->
+          <g clip-path="url(#${uid}_clip)" fill="none" stroke="#0c192c" stroke-width="3.2" stroke-linecap="round" opacity="0.82">
+            <path d="M90,52 Q96,62 88,72"/>
+            <path d="M108,49 Q116,60 106,72"/>
+            <path d="M126,47 Q134,58 124,72 Q130,66 136,74"/>
+            <path d="M144,46 Q152,58 142,72"/>
+            <path d="M162,46 Q170,58 160,72 Q166,64 174,73"/>
+            <path d="M180,47 Q188,58 178,72"/>
+            <path d="M198,48 Q206,60 196,72"/>
+            <path d="M216,50 Q222,60 214,72"/>
+            <path d="M234,53 Q240,62 232,71"/>
+          </g>
+          <path d="M238,55 C228,74 230,94 242,106" fill="none" stroke="#475569" stroke-width="1.8"/>
+          <path d="M228,88 L196,102 L218,92 Z" fill="#94a3b8" fill-opacity="0.8" stroke="#334155" stroke-width="1.1"/>
+          <path d="M302,80 C290,84 276,85 266,82" fill="none" stroke="#0f172a" stroke-width="2" stroke-linecap="round"/>
+          ${realEye(274, 72, 7.5, '#e0f2fe')}
+        `;
+      } else if (id === 'shirogisu') {
+        // 6. シロギス：細長くスマート、透き通るパールピンク〜飴色の光沢、尖った口先、2つに分かれた背びれ、白い腹
+        inner = `
+          <defs>
+            <linearGradient id="${uid}_body" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#d4a373"/>
+              <stop offset="32%" stop-color="#fce7f3"/>
+              <stop offset="60%" stop-color="#fff1f2"/>
+              <stop offset="100%" stop-color="#ffffff"/>
+            </linearGradient>
+          </defs>
+          <path d="M50,82 L16,58 L28,82 L16,106 Z" fill="#fde68a" fill-opacity="0.65" stroke="#b45309" stroke-width="1.3"/>
+          <!-- 2つに分かれた背びれ -->
+          <path d="M174,58 L194,34 L212,59 Z" fill="#fef3c7" fill-opacity="0.7" stroke="#b45309" stroke-width="1.2"/>
+          <path d="M84,66 L96,48 L168,54 L168,62 Z" fill="#fef3c7" fill-opacity="0.65" stroke="#b45309" stroke-width="1.2"/>
+          <path d="M84,96 L96,112 L166,108 L166,99 Z" fill="#ffffff" fill-opacity="0.7" stroke="#94a3b8" stroke-width="1.1"/>
+          <path d="M188,101 L198,116 L210,101 Z" fill="#ffffff" fill-opacity="0.7" stroke="#94a3b8" stroke-width="1.1"/>
+          <!-- 細長いスマートな体＋尖った口先 -->
+          <path d="M48,82 C78,60 156,54 242,60 C274,64 298,74 308,82 C298,90 272,98 238,101 C160,106 84,102 48,82 Z" fill="url(#${uid}_body)" stroke="#92400e" stroke-width="1.5"/>
+          <path d="M62,78 C130,72 210,72 260,76" fill="none" stroke="#f9a8d4" stroke-width="2" opacity="0.5"/>
+          <path d="M236,61 C228,76 230,90 240,100" fill="none" stroke="#b45309" stroke-width="1.5" opacity="0.7"/>
+          <path d="M226,88 L198,102 L218,93 Z" fill="#fef3c7" fill-opacity="0.7" stroke="#b45309" stroke-width="1"/>
+          <path d="M306,82 C298,85 290,86 284,84" fill="none" stroke="#78350f" stroke-width="1.8" stroke-linecap="round"/>
+          ${realEye(268, 72, 6.8, '#fef9c3')}
+        `;
+      } else if (id === 'megochi') {
+        // 7. メゴチ（ネズミゴチ）：平たい細長い体型、黄土色〜茶褐色のまだら、大きく広がった胸びれ、エラ蓋の鋭いトゲ、長い背びれ
+        inner = `
+          <defs>
+            <linearGradient id="${uid}_body" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#92400e"/>
+              <stop offset="45%" stop-color="#d97706"/>
+              <stop offset="78%" stop-color="#fde68a"/>
+              <stop offset="100%" stop-color="#fef3c7"/>
+            </linearGradient>
+          </defs>
+          <!-- 長い尾びれ -->
+          <path d="M62,88 L12,70 L18,88 L12,106 Z" fill="#d97706" fill-opacity="0.75" stroke="#78350f" stroke-width="1.4"/>
+          <!-- 長く伸びた第1背びれ（メゴチの特徴）＋第2背びれ -->
+          <path d="M188,66 L202,22 L218,68 Z" fill="#f59e0b" fill-opacity="0.8" stroke="#78350f" stroke-width="1.3"/>
+          <path d="M88,76 L102,52 L176,58 L178,70 Z" fill="#fbbf24" fill-opacity="0.7" stroke="#78350f" stroke-width="1.2"/>
+          <!-- 細長く平たい体 -->
+          <path d="M60,88 C94,72 162,64 238,68 C274,70 296,80 304,90 C294,102 264,108 224,108 C154,108 90,102 60,88 Z" fill="url(#${uid}_body)" stroke="#451a03" stroke-width="1.6"/>
+          <!-- 砂地のまだら模様 -->
+          <g fill="#78350f" opacity="0.45">
+            <ellipse cx="120" cy="84" rx="12" ry="6"/><ellipse cx="160" cy="80" rx="14" ry="7"/><ellipse cx="204" cy="82" rx="12" ry="6"/><ellipse cx="246" cy="84" rx="10" ry="6"/>
+          </g>
+          <!-- 大きく広がった胸びれ -->
+          <path d="M230,92 C210,118 176,126 164,116 C178,104 204,92 230,86 Z" fill="#fde68a" fill-opacity="0.85" stroke="#78350f" stroke-width="1.3"/>
+          <!-- エラ蓋の鋭いトゲ（赤で強調） -->
+          <path d="M242,88 L224,96 L236,84" fill="#ef4444" stroke="#7f1d1d" stroke-width="1.5"/>
+          <path d="M302,90 C292,94 282,95 276,92" fill="none" stroke="#451a03" stroke-width="2" stroke-linecap="round"/>
+          ${realEye(268, 76, 7.2, '#fde047')}
+        `;
+      } else if (id === 'mahaze') {
+        // 8. マハゼ：細長い円筒形、淡い茶褐色〜灰褐色に暗褐色まだら、上向きに突き出た目、丸みのある尾びれ、2つの背びれ
+        inner = `
+          <defs>
+            <linearGradient id="${uid}_body" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#78716c"/>
+              <stop offset="40%" stop-color="#d6d3d1"/>
+              <stop offset="75%" stop-color="#f5f5f4"/>
+              <stop offset="100%" stop-color="#e7e5e4"/>
+            </linearGradient>
+          </defs>
+          <!-- 丸みのある尾びれ -->
+          <path d="M58,84 C36,62 18,68 18,84 C18,100 36,106 58,84 Z" fill="#a8a29e" fill-opacity="0.8" stroke="#44403c" stroke-width="1.4"/>
+          <!-- 2つの背びれ -->
+          <path d="M174,60 C184,38 202,38 214,62 Z" fill="#d6d3d1" fill-opacity="0.8" stroke="#57534e" stroke-width="1.2"/>
+          <path d="M84,68 C102,48 150,48 166,62 L166,70 L84,74 Z" fill="#d6d3d1" fill-opacity="0.75" stroke="#57534e" stroke-width="1.2"/>
+          <path d="M90,100 L108,116 L158,112 L158,102 Z" fill="#e7e5e4" fill-opacity="0.75" stroke="#78716c" stroke-width="1.1"/>
+          <!-- 円筒形の体 -->
+          <path d="M56,84 C84,64 156,58 240,62 C274,64 294,76 300,88 C292,102 264,108 228,108 C156,108 86,104 56,84 Z" fill="url(#${uid}_body)" stroke="#44403c" stroke-width="1.6"/>
+          <!-- 暗褐色の不規則なまだら斑紋 -->
+          <g fill="#57534e" opacity="0.55">
+            <rect x="96" y="72" width="16" height="16" rx="6"/>
+            <rect x="132" y="68" width="20" height="18" rx="7"/>
+            <rect x="172" y="70" width="18" height="16" rx="6"/>
+            <rect x="210" y="70" width="18" height="16" rx="6"/>
+          </g>
+          <path d="M236,64 C228,80 230,96 240,106" fill="none" stroke="#57534e" stroke-width="1.6"/>
+          <path d="M228,92 C210,108 192,114 186,104 C198,96 214,88 228,86 Z" fill="#d6d3d1" fill-opacity="0.85" stroke="#57534e" stroke-width="1.2"/>
+          <path d="M298,90 C288,94 276,94 268,90" fill="none" stroke="#292524" stroke-width="2.2" stroke-linecap="round"/>
+          <!-- 上向きに突き出た目 -->
+          ${realEye(268, 66, 8, '#fde68a')}
+        `;
+      } else if (id === 'ishimochi') {
+        // 9. イシモチ：やや体高のある銀白色〜淡い灰色、丸い頭部、エラ蓋の後ろに黒っぽい斑点、長い背びれ
+        inner = `
+          <defs>
+            <linearGradient id="${uid}_body" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#64748b"/>
+              <stop offset="30%" stop-color="#cbd5e1"/>
+              <stop offset="60%" stop-color="#f8fafc"/>
+              <stop offset="100%" stop-color="#e2e8f0"/>
+            </linearGradient>
+          </defs>
+          <path d="M56,82 L16,52 L26,82 L16,112 Z" fill="#94a3b8" fill-opacity="0.75" stroke="#475569" stroke-width="1.4"/>
+          <!-- 長い背びれ -->
+          <path d="M84,56 L102,36 L174,34 L212,48 L212,56 Z" fill="#cbd5e1" fill-opacity="0.8" stroke="#475569" stroke-width="1.3"/>
+          <path d="M104,108 L120,122 L150,114 Z" fill="#e2e8f0" fill-opacity="0.8" stroke="#64748b" stroke-width="1.1"/>
+          <path d="M188,112 L200,126 L214,112 Z" fill="#e2e8f0" fill-opacity="0.8" stroke="#64748b" stroke-width="1.1"/>
+          <!-- やや体高があり丸い頭部の体 -->
+          <path d="M54,82 C80,46 154,40 236,50 C274,56 296,68 300,82 C294,98 266,112 224,114 C150,118 82,110 54,82 Z" fill="url(#${uid}_body)" stroke="#334155" stroke-width="1.6"/>
+          <!-- エラ蓋後ろの黒っぽい斑点（イシモチの特徴） -->
+          <ellipse cx="232" cy="70" rx="9" ry="7" fill="#1e293b" opacity="0.72"/>
+          <path d="M236,52 C226,74 228,96 240,110" fill="none" stroke="#475569" stroke-width="1.8"/>
+          <path d="M226,92 L194,108 L216,96 Z" fill="#cbd5e1" fill-opacity="0.8" stroke="#475569" stroke-width="1.1"/>
+          <path d="M298,84 C288,88 276,88 268,85" fill="none" stroke="#1e293b" stroke-width="2" stroke-linecap="round"/>
+          ${realEye(274, 72, 7.8, '#f1f5f9')}
+        `;
+      } else if (id === 'makogarei') {
+        // 10. マコガレイ：ひし形に近い平たい体、体の「右側」に両目（みぎカレイ）、小さな口、暗褐色に細かい斑点、周囲を縁取る長い背びれ・臀びれ
+        inner = `
+          <defs>
+            <radialGradient id="${uid}_body" cx="55%" cy="50%" r="55%">
+              <stop offset="0%" stop-color="#92400e"/>
+              <stop offset="65%" stop-color="#78350f"/>
+              <stop offset="100%" stop-color="#451a03"/>
+            </radialGradient>
+          </defs>
+          <!-- 扇形の尾びれ -->
+          <path d="M56,80 L16,54 C12,72 12,88 16,106 Z" fill="#92400e" fill-opacity="0.85" stroke="#451a03" stroke-width="1.5"/>
+          <!-- 周囲を縁取る長い背びれ・臀びれ -->
+          <path d="M62,72 C98,20 198,14 268,54 L260,64 C196,34 108,38 66,76 Z" fill="#b45309" fill-opacity="0.75" stroke="#451a03" stroke-width="1.3"/>
+          <path d="M62,88 C98,140 198,146 268,106 L260,96 C196,126 108,122 66,84 Z" fill="#b45309" fill-opacity="0.75" stroke="#451a03" stroke-width="1.3"/>
+          <!-- ひし形に近い平たい体（右側が頭＝みぎカレイ） -->
+          <path d="M56,80 C94,30 194,26 268,58 C286,66 298,74 300,80 C298,86 286,94 268,102 C194,134 94,130 56,80 Z" fill="url(#${uid}_body)" stroke="#291506" stroke-width="1.8"/>
+          <!-- 細かい斑点 -->
+          <g fill="#fde68a" opacity="0.35">
+            <circle cx="120" cy="65" r="4"/><circle cx="154" cy="52" r="5"/><circle cx="188" cy="62" r="4"/><circle cx="140" cy="96" r="5"/><circle cx="182" cy="102" r="4"/><circle cx="216" cy="82" r="4"/>
+          </g>
+          <g fill="#1c1917" opacity="0.4">
+            <circle cx="136" cy="76" r="4"/><circle cx="170" cy="78" r="5"/><circle cx="204" cy="64" r="3.5"/><circle cx="162" cy="108" r="3.5"/>
+          </g>
+          <!-- 側線 -->
+          <path d="M68,80 L236,80" fill="none" stroke="#d97706" stroke-width="1.6" opacity="0.7"/>
+          <!-- 小さな口（おちょぼ口） -->
+          <path d="M299,80 C293,82 288,82 285,80" fill="none" stroke="#1c1917" stroke-width="2.2" stroke-linecap="round"/>
+          <!-- 右側に寄った両目 -->
+          ${realEye(266, 67, 6.5, '#fde68a')}
+          ${realEye(262, 87, 6.5, '#fde68a')}
+        `;
+      } else if (id === 'kasago') {
+        // 11. カサゴ：がっしりした頭と大きな口・目、赤茶〜オレンジ褐色の体に暗褐色のまだらと白小斑点、トゲの目立つ大きな背びれと扇形の胸びれ
+        inner = `
+          <defs>
+            <linearGradient id="${uid}_body" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#991b1b"/>
+              <stop offset="42%" stop-color="#ea580c"/>
+              <stop offset="78%" stop-color="#fb923c"/>
+              <stop offset="100%" stop-color="#ffedd5"/>
+            </linearGradient>
+          </defs>
+          <!-- 丸みのある尾びれ -->
+          <path d="M58,84 L18,56 C14,74 14,94 18,112 Z" fill="#ea580c" fill-opacity="0.85" stroke="#7c2d12" stroke-width="1.5"/>
+          <!-- トゲの目立つ大きな背びれ -->
+          <path d="M84,58 L96,36 L112,48 L124,26 L138,44 L152,22 L166,42 L180,22 L194,42 L208,26 L220,50 Z" fill="#dc2626" fill-opacity="0.85" stroke="#7f1d1d" stroke-width="1.4" stroke-linejoin="round"/>
+          <path d="M98,112 L114,132 L144,118 Z" fill="#ea580c" fill-opacity="0.8" stroke="#7c2d12" stroke-width="1.2"/>
+          <!-- がっしりした頭と体 -->
+          <path d="M56,84 C80,46 152,42 230,48 C268,52 292,66 302,84 C294,104 266,116 222,118 C148,120 82,112 56,84 Z" fill="url(#${uid}_body)" stroke="#450a0a" stroke-width="1.8"/>
+          <!-- 暗褐色のまだら模様 -->
+          <g fill="#450a0a" opacity="0.45">
+            <ellipse cx="114" cy="72" rx="16" ry="12"/><ellipse cx="164" cy="68" rx="18" ry="14"/><ellipse cx="212" cy="70" rx="16" ry="12"/>
+          </g>
+          <!-- 白い小斑点 -->
+          <g fill="#fff7ed" opacity="0.75">
+            <circle cx="132" cy="86" r="3"/><circle cx="152" cy="94" r="3.5"/><circle cx="184" cy="88" r="3"/><circle cx="206" cy="96" r="2.8"/><circle cx="96" cy="90" r="2.8"/>
+          </g>
+          <path d="M236,52 C226,76 228,100 242,114" fill="none" stroke="#450a0a" stroke-width="1.8"/>
+          <!-- 扇形の大きな胸びれ -->
+          <path d="M226,90 C206,118 172,126 164,110 C178,94 202,84 226,84 Z" fill="#fb923c" fill-opacity="0.85" stroke="#7c2d12" stroke-width="1.4"/>
+          <!-- 大きな口 -->
+          <path d="M300,88 C286,94 268,95 256,90" fill="none" stroke="#450a0a" stroke-width="2.6" stroke-linecap="round"/>
+          ${realEye(268, 70, 9.5, '#fef08a')}
+        `;
+      } else if (id === 'madai') {
+        // 12. マダイ：体高が高く堂々とした体型、鮮やかな桜色〜赤ピンク、コバルトブルーの小斑点、尾びれの後ろ縁の黒いライン
+        inner = `
+          <defs>
+            <linearGradient id="${uid}_body" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#e11d48"/>
+              <stop offset="35%" stop-color="#fb7185"/>
+              <stop offset="72%" stop-color="#fecdd3"/>
+              <stop offset="100%" stop-color="#fff1f2"/>
+            </linearGradient>
+          </defs>
+          <!-- 尾びれ（後ろ縁の黒いラインがマダイの特徴） -->
+          <path d="M56,82 L14,40 L32,82 L14,124 Z" fill="#fb7185" stroke="#9f1239" stroke-width="1.5" stroke-linejoin="round"/>
+          <path d="M15,42 L32,82 L15,122" fill="none" stroke="#0f172a" stroke-width="3.2" stroke-linejoin="round"/>
+          <!-- 立派な背びれ・臀びれ・腹びれ -->
+          <path d="M84,50 L102,28 L168,20 L216,38 L216,48 Z" fill="#f43f5e" fill-opacity="0.85" stroke="#9f1239" stroke-width="1.3"/>
+          <path d="M98,116 L116,134 L158,120 Z" fill="#fda4af" fill-opacity="0.85" stroke="#be123c" stroke-width="1.2"/>
+          <path d="M186,120 L200,138 L216,120 Z" fill="#fda4af" fill-opacity="0.85" stroke="#be123c" stroke-width="1.2"/>
+          <!-- 体高の高い堂々とした体 -->
+          <path d="M54,82 C78,34 156,24 238,40 C274,48 296,68 302,84 C294,104 264,122 220,124 C146,128 80,116 54,82 Z" fill="url(#${uid}_body)" stroke="#881337" stroke-width="1.8"/>
+          <!-- 美しいコバルトブルーの小斑点 -->
+          <g fill="#0284c7" opacity="0.88">
+            <circle cx="122" cy="60" r="2.6"/><circle cx="144" cy="52" r="2.8"/><circle cx="166" cy="58" r="2.6"/><circle cx="188" cy="50" r="2.8"/>
+            <circle cx="208" cy="58" r="2.5"/><circle cx="154" cy="68" r="2.4"/><circle cx="178" cy="68" r="2.4"/><circle cx="132" cy="72" r="2.3"/>
+          </g>
+          <path d="M238,42 C226,72 228,104 242,120" fill="none" stroke="#9f1239" stroke-width="1.8"/>
+          <path d="M226,90 C200,104 176,112 166,110 C186,96 206,86 226,84 Z" fill="#fda4af" fill-opacity="0.85" stroke="#be123c" stroke-width="1.2"/>
+          <path d="M300,86 C288,91 276,91 268,87" fill="none" stroke="#881337" stroke-width="2.2" stroke-linecap="round"/>
+          ${realEye(270, 68, 8.8, '#fef08a')}
+        `;
+      } else if (id === 'kanpachi') {
+        // 13. カンパチ：がっしりした紡錘形、紫がかった銀〜黄褐色の背、頭頂から目を斜めに貫く濃い茶黒の斜め帯（ハの字）、体側中央の淡い黄色の縦帯、鋭い三日月型の尾
+        inner = `
+          <defs>
+            <linearGradient id="${uid}_body" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#6b4c35"/>
+              <stop offset="32%" stop-color="#a78bfa"/>
+              <stop offset="52%" stop-color="#e2e8f0"/>
+              <stop offset="100%" stop-color="#ffffff"/>
+            </linearGradient>
+          </defs>
+          <!-- 鋭い三日月型の尾びれ -->
+          <path d="M54,80 L10,32 L34,80 L10,128 Z" fill="#64748b" stroke="#1e293b" stroke-width="1.6" stroke-linejoin="round"/>
+          <path d="M174,44 L194,24 L212,46 Z" fill="#94a3b8" fill-opacity="0.85" stroke="#334155" stroke-width="1.2"/>
+          <path d="M78,56 L96,38 L168,42 L168,50 Z" fill="#94a3b8" fill-opacity="0.8" stroke="#334155" stroke-width="1.2"/>
+          <path d="M84,104 L102,122 L158,114 L158,106 Z" fill="#cbd5e1" fill-opacity="0.8" stroke="#475569" stroke-width="1.2"/>
+          <!-- がっしりした紡錘形 -->
+          <path d="M52,80 C82,42 156,36 238,48 C274,54 296,68 304,80 C294,96 266,110 226,114 C150,120 82,112 52,80 Z" fill="url(#${uid}_body)" stroke="#1e293b" stroke-width="1.7"/>
+          <!-- 体側中央の淡い黄色の縦帯 -->
+          <path d="M64,80 C130,78 210,78 272,80" fill="none" stroke="#facc15" stroke-width="7" opacity="0.55" stroke-linecap="round"/>
+          <!-- 頭頂から目を斜めに貫く濃い茶黒の斜め帯（カンパチの決定的特徴） -->
+          <path d="M242,49 L274,72 L292,84" fill="none" stroke="#451a03" stroke-width="8" opacity="0.82" stroke-linecap="round"/>
+          <path d="M238,50 C228,74 230,96 242,110" fill="none" stroke="#475569" stroke-width="1.8"/>
+          <path d="M226,90 L194,106 L216,94 Z" fill="#cbd5e1" fill-opacity="0.85" stroke="#475569" stroke-width="1.2"/>
+          <path d="M302,82 C290,86 276,87 266,84" fill="none" stroke="#1e293b" stroke-width="2.2" stroke-linecap="round"/>
+          ${realEye(272, 70, 7.6, '#fef9c3')}
+        `;
+      } else if (id === 'shimaaji') {
+        // 14. シマアジ：やや体高があり丸みを帯びた銀白色、体側中央を頭から尾まで走る鮮やかな黄色い太めの縦帯、エラ蓋上端の黒い小斑点、鋭いV字の尾
+        inner = `
+          <defs>
+            <linearGradient id="${uid}_body" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#0284c7"/>
+              <stop offset="28%" stop-color="#bae6fd"/>
+              <stop offset="55%" stop-color="#f8fafc"/>
+              <stop offset="100%" stop-color="#e2e8f0"/>
+            </linearGradient>
+          </defs>
+          <!-- 鋭いV字の尾びれ -->
+          <path d="M54,82 L12,36 L34,82 L12,128 Z" fill="#fde047" stroke="#854d0e" stroke-width="1.5" stroke-linejoin="round"/>
+          <path d="M172,40 L192,20 L212,42 Z" fill="#bae6fd" fill-opacity="0.85" stroke="#0369a1" stroke-width="1.2"/>
+          <path d="M82,54 L100,36 L168,38 L168,48 Z" fill="#fef08a" fill-opacity="0.8" stroke="#ca8a04" stroke-width="1.2"/>
+          <path d="M86,108 L104,126 L164,118 L164,108 Z" fill="#e2e8f0" fill-opacity="0.8" stroke="#64748b" stroke-width="1.2"/>
+          <!-- 丸みを帯びた体高のある銀白色の体 -->
+          <path d="M52,82 C78,36 156,30 238,44 C274,52 296,68 302,82 C294,100 266,116 222,120 C148,124 80,114 52,82 Z" fill="url(#${uid}_body)" stroke="#0f172a" stroke-width="1.6"/>
+          <!-- 鮮やかな黄色い太めの縦帯 -->
+          <path d="M62,82 C132,78 214,78 282,80" fill="none" stroke="#facc15" stroke-width="10" opacity="0.92" stroke-linecap="round"/>
+          <!-- エラ蓋上端の黒い小斑点 -->
+          <circle cx="235" cy="64" r="4.2" fill="#0f172a"/>
+          <path d="M238,46 C226,74 228,100 242,116" fill="none" stroke="#475569" stroke-width="1.8"/>
+          <path d="M226,88 C200,104 176,114 166,112 C188,96 208,86 226,84 Z" fill="#fef08a" fill-opacity="0.85" stroke="#a16207" stroke-width="1.2"/>
+          <path d="M300,84 C290,88 278,88 270,85" fill="none" stroke="#1e293b" stroke-width="2" stroke-linecap="round"/>
+          ${realEye(272, 70, 8, '#fef9c3')}
+        `;
+      } else if (id === 'hirame') {
+        // 15. ヒラメ：楕円形の平たい体、体の「左側」に両目が寄っている（ひだりヒラメ）、鋭い歯が見える大きな口、暗褐色〜オリーブ褐色に白と黒のまだら
+        inner = `
+          <defs>
+            <radialGradient id="${uid}_body" cx="45%" cy="50%" r="55%">
+              <stop offset="0%" stop-color="#57534e"/>
+              <stop offset="60%" stop-color="#44403c"/>
+              <stop offset="100%" stop-color="#292524"/>
+            </radialGradient>
+          </defs>
+          <!-- 尾びれ（右側） -->
+          <path d="M264,80 L304,52 C308,70 308,90 304,108 Z" fill="#57534e" fill-opacity="0.85" stroke="#1c1917" stroke-width="1.5"/>
+          <!-- 周囲を縁取る長い背びれ・臀びれ -->
+          <path d="M258,72 C222,20 122,16 54,54 L62,64 C126,34 214,38 254,76 Z" fill="#78716c" fill-opacity="0.75" stroke="#292524" stroke-width="1.3"/>
+          <path d="M258,88 C222,140 122,144 54,106 L62,96 C126,126 214,122 254,84 Z" fill="#78716c" fill-opacity="0.75" stroke="#292524" stroke-width="1.3"/>
+          <!-- 楕円形の平たい体（左側が頭＝ひだりヒラメ） -->
+          <path d="M264,80 C226,28 124,26 52,58 C34,66 20,74 16,82 C20,90 34,98 52,104 C124,134 226,132 264,80 Z" fill="url(#${uid}_body)" stroke="#1c1917" stroke-width="1.8"/>
+          <!-- 白と黒のまだら模様 -->
+          <g fill="#f5f5f4" opacity="0.45">
+            <circle cx="194" cy="64" r="5"/><circle cx="154" cy="54" r="4"/><circle cx="116" cy="68" r="5"/><circle cx="176" cy="98" r="4.5"/><circle cx="130" cy="102" r="4"/>
+          </g>
+          <g fill="#0c0a09" opacity="0.5">
+            <circle cx="176" cy="76" r="5"/><circle cx="136" cy="78" r="5.5"/><circle cx="212" cy="84" r="4"/><circle cx="96" cy="86" r="4"/>
+          </g>
+          <!-- 鋭い歯が見える大きな口（ヒラメの特徴） -->
+          <path d="M18,82 C30,88 46,90 58,85" fill="none" stroke="#0c0a09" stroke-width="2.6" stroke-linecap="round"/>
+          <path d="M24,84 L26,88 L29,85 L32,89 L35,86 L38,89 L41,86" fill="none" stroke="#ffffff" stroke-width="1.4"/>
+          <!-- 左側に寄った両目 -->
+          ${realEye(52, 66, 6.8, '#fde047')}
+          ${realEye(56, 86, 6.8, '#fde047')}
+        `;
+      } else {
+        // 16. ゴンズイ（きけん！）：ナマズのように細長くウナギ状の尾、黒褐色に鮮やかな黄色い2本の縦じま、4対のひげ、背びれと胸びれに毒トゲの赤い危険マーク
+        inner = `
+          <defs>
+            <linearGradient id="${uid}_body" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#1c1917"/>
+              <stop offset="65%" stop-color="#44403c"/>
+              <stop offset="100%" stop-color="#d6d3d1"/>
+            </linearGradient>
+          </defs>
+          <!-- ウナギ状に繋がった尾びれ・背びれ・臀びれ -->
+          <path d="M14,84 C44,64 116,66 178,66 L178,98 C116,104 44,104 14,84 Z" fill="#292524" fill-opacity="0.8" stroke="#0c0a09" stroke-width="1.4"/>
+          <!-- 細長いナマズ型の体 -->
+          <path d="M18,84 C54,70 142,64 236,64 C272,64 294,74 300,86 C294,100 268,106 230,106 C144,106 56,98 18,84 Z" fill="url(#${uid}_body)" stroke="#0c0a09" stroke-width="1.7"/>
+          <!-- 鮮やかな黄色い2本の縦じま（ゴンズイの決定的特徴） -->
+          <path d="M40,78 C110,72 196,70 268,74" fill="none" stroke="#facc15" stroke-width="4.2" stroke-linecap="round"/>
+          <path d="M44,90 C114,88 196,88 264,90" fill="none" stroke="#facc15" stroke-width="4.2" stroke-linecap="round"/>
+          <!-- 毒トゲのある背びれ（赤く危険を強調） -->
+          <path d="M204,65 L218,32 L232,65 Z" fill="#ef4444" stroke="#7f1d1d" stroke-width="1.8"/>
+          <circle cx="218" cy="24" r="8" fill="#ef4444" stroke="#ffffff" stroke-width="1.5"/>
+          <text x="218" y="28" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="800">!</text>
+          <!-- 毒トゲのある胸びれ -->
+          <path d="M236,92 L212,118 L244,102 Z" fill="#ef4444" stroke="#7f1d1d" stroke-width="1.6"/>
+          <!-- 口の周りの4対のひげ -->
+          <g fill="none" stroke="#1c1917" stroke-width="2" stroke-linecap="round">
+            <path d="M294,86 C306,82 314,86 316,94"/>
+            <path d="M292,90 C304,92 312,98 312,108"/>
+            <path d="M286,96 C294,104 298,112 294,120"/>
+            <path d="M278,98 C282,108 282,116 276,122"/>
+          </g>
+          ${realEye(272, 78, 6.2, '#facc15')}
+        `;
+      }
+
+      return `<svg width="${width}" height="${h}" viewBox="0 0 320 160" xmlns="http://www.w3.org/2000/svg">${inner}</svg>`;
+    }
+
+    function createTackleSVG(id) {
+      switch (id) {
+        case 'pink_sabiki':
+          return `<svg width="46" height="46" viewBox="0 0 48 48"><line x1="24" y1="4" x2="24" y2="34" stroke="#0284c7" stroke-width="2.5"/><path d="M24 12 L34 15" stroke="#f472b6" stroke-width="3.5" stroke-linecap="round"/><path d="M24 20 L14 23" stroke="#f472b6" stroke-width="3.5" stroke-linecap="round"/><path d="M24 28 L34 31" stroke="#f472b6" stroke-width="3.5" stroke-linecap="round"/><rect x="18" y="34" width="12" height="10" rx="2" fill="#94a3b8" stroke="#334155" stroke-width="2"/></svg>`;
+        case 'mamakari_sabiki':
+          return `<svg width="46" height="46" viewBox="0 0 48 48"><line x1="24" y1="4" x2="24" y2="36" stroke="#0284c7" stroke-width="2.5"/><polygon points="34,10 37,15 34,20 31,15" fill="#facc15" stroke="#ca8a04" stroke-width="1.5"/><polygon points="14,18 17,23 14,28 11,23" fill="#38bdf8" stroke="#0284c7" stroke-width="1.5"/><polygon points="34,24 37,29 34,34 31,29" fill="#facc15" stroke="#ca8a04" stroke-width="1.5"/><rect x="19" y="36" width="10" height="8" rx="2" fill="#f97316" stroke="#9a3412" stroke-width="2"/></svg>`;
+        case 'doutuki':
+          return `<svg width="46" height="46" viewBox="0 0 48 48"><line x1="24" y1="4" x2="24" y2="36" stroke="#0284c7" stroke-width="2.5"/><path d="M24 16 L36 18 M24 26 L12 28" stroke="#ef4444" stroke-width="2.5" stroke-linecap="round"/><circle cx="24" cy="39" r="5" fill="#64748b" stroke="#1e293b" stroke-width="2"/></svg>`;
+        case 'tube_ami':
+          return `<svg width="46" height="46" viewBox="0 0 48 48"><rect x="15" y="10" width="18" height="26" rx="4" fill="#fb923c" stroke="#9a3412" stroke-width="2.5"/><rect x="19" y="36" width="10" height="6" rx="1" fill="#ffffff" stroke="#9a3412" stroke-width="2"/><circle cx="24" cy="22" r="5" fill="#fef08a"/></svg>`;
+        case 'block_ami':
+          return `<svg width="46" height="46" viewBox="0 0 48 48"><rect x="10" y="14" width="28" height="22" rx="4" fill="#fda4af" stroke="#be123c" stroke-width="2.5"/><circle cx="18" cy="22" r="2.5" fill="#e11d48"/><circle cx="26" cy="20" r="2.5" fill="#e11d48"/><circle cx="30" cy="28" r="2.5" fill="#e11d48"/><circle cx="20" cy="30" r="2.5" fill="#e11d48"/></svg>`;
+        case 'okiami_t':
+        case 'okiami_b':
+          return `<svg width="46" height="46" viewBox="0 0 48 48"><path d="M14 30 Q22 12 36 22 Q32 34 20 34 Z" fill="#fb923c" stroke="#9a3412" stroke-width="2.5"/><circle cx="31" cy="22" r="2" fill="#0f172a"/><path d="M35 20 L42 14 M36 24 L43 22" stroke="#9a3412" stroke-width="2"/></svg>`;
+        case 'jet_tenbin':
+          return `<svg width="46" height="46" viewBox="0 0 48 48"><line x1="12" y1="36" x2="36" y2="12" stroke="#475569" stroke-width="3"/><ellipse cx="26" cy="22" rx="8" ry="5" transform="rotate(-45 26 22)" fill="#ef4444" stroke="#7f1d1d" stroke-width="2"/><path d="M16 26 L22 14" stroke="#facc15" stroke-width="3" stroke-linecap="round"/></svg>`;
+        case 'l_tenbin':
+          return `<svg width="46" height="46" viewBox="0 0 48 48"><path d="M14 10 L14 34 L38 34" fill="none" stroke="#0284c7" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><rect x="10" y="18" width="8" height="12" rx="3" fill="#38bdf8" stroke="#0369a1" stroke-width="2"/></svg>`;
+        case 'bukkomi':
+          return `<svg width="46" height="46" viewBox="0 0 48 48"><line x1="24" y1="6" x2="24" y2="20" stroke="#475569" stroke-width="2.5"/><polygon points="24,18 32,28 24,36 16,28" fill="#f97316" stroke="#9a3412" stroke-width="2.5"/><path d="M24 36 Q24 44 32 42" fill="none" stroke="#1e293b" stroke-width="2.5" stroke-linecap="round"/></svg>`;
+        case 'power_isome':
+          return `<svg width="46" height="46" viewBox="0 0 48 48"><path d="M10 32 Q18 16 26 24 T40 16" fill="none" stroke="#f472b6" stroke-width="6" stroke-linecap="round"/><path d="M10 32 Q18 16 26 24 T40 16" fill="none" stroke="#fbcfe8" stroke-width="2" stroke-dasharray="3 4" stroke-linecap="round"/></svg>`;
+        case 'jarime':
+          return `<svg width="46" height="46" viewBox="0 0 48 48"><path d="M10 28 Q18 14 26 26 T40 20" fill="none" stroke="#fb923c" stroke-width="3.5" stroke-linecap="round"/><path d="M12 36 Q22 24 30 34 T42 28" fill="none" stroke="#ea580c" stroke-width="3.5" stroke-linecap="round"/></svg>`;
+        case 'aoisome':
+          return `<svg width="46" height="46" viewBox="0 0 48 48"><path d="M8 30 Q18 12 28 26 T42 18" fill="none" stroke="#16a34a" stroke-width="6.5" stroke-linecap="round"/><path d="M8 30 Q18 12 28 26 T42 18" fill="none" stroke="#86efac" stroke-width="2" stroke-dasharray="2 4" stroke-linecap="round"/></svg>`;
+        case 'ukizuri':
+          return `<svg width="46" height="46" viewBox="0 0 48 48"><ellipse cx="24" cy="18" rx="9" ry="11" fill="#ef4444" stroke="#7f1d1d" stroke-width="2.5"/><rect x="22" y="4" width="4" height="6" fill="#facc15"/><line x1="24" y1="29" x2="24" y2="42" stroke="#1e293b" stroke-width="2.5"/></svg>`;
+        case 'myakuzuri':
+          return `<svg width="46" height="46" viewBox="0 0 48 48"><path d="M10 10 L26 22" stroke="#1e293b" stroke-width="3.5" stroke-linecap="round"/><line x1="26" y1="22" x2="26" y2="38" stroke="#22c55e" stroke-width="2.5"/><circle cx="26" cy="34" r="4" fill="#64748b"/><path d="M26 38 Q26 44 32 42" fill="none" stroke="#1e293b" stroke-width="2.5"/></svg>`;
+        case 'oyogase':
+          return `<svg width="46" height="46" viewBox="0 0 48 48"><line x1="24" y1="4" x2="24" y2="28" stroke="#4f46e5" stroke-width="4"/><path d="M24 28 Q24 42 34 38 Q38 35 35 31" fill="none" stroke="#1e293b" stroke-width="3.5" stroke-linecap="round"/></svg>`;
+        case 'ebi_dango':
+          return `<svg width="46" height="46" viewBox="0 0 48 48"><circle cx="24" cy="25" r="13" fill="#facc15" stroke="#ca8a04" stroke-width="3"/><circle cx="19" cy="20" r="3" fill="#fef9c3"/></svg>`;
+        default: // iki_aji
+          return `<svg width="46" height="46" viewBox="0 0 48 48"><ellipse cx="26" cy="24" rx="14" ry="8" fill="#84cc16" stroke="#365314" stroke-width="2.2"/><polygon points="12,24 5,18 5,30" fill="#facc15" stroke="#854d0e" stroke-width="2"/><circle cx="34" cy="22" r="2" fill="#0f172a"/></svg>`;
+      }
+    }
+
+    function createGearSVG(type) {
+      switch (type) {
+        case 'vest':
+          return `<svg width="34" height="34" viewBox="0 0 48 48"><path d="M14 8 L20 8 L24 16 L28 8 L34 8 L40 16 L38 40 L10 40 L8 16 Z" fill="#f97316" stroke="#7c2d12" stroke-width="3" stroke-linejoin="round"/><rect x="12" y="24" width="24" height="5" fill="#1e293b"/><rect x="21" y="23" width="6" height="7" rx="1" fill="#facc15"/></svg>`;
+        case 'hat':
+          return `<svg width="34" height="34" viewBox="0 0 48 48"><ellipse cx="24" cy="31" rx="18" ry="6" fill="#fde047" stroke="#a16207" stroke-width="3"/><path d="M13 30 Q14 13 24 13 Q34 13 35 30 Z" fill="#fef08a" stroke="#a16207" stroke-width="3"/><path d="M13 27 Q24 30 35 27" fill="none" stroke="#ef4444" stroke-width="4"/></svg>`;
+        case 'bucket':
+          return `<svg width="34" height="34" viewBox="0 0 48 48"><path d="M12 16 L36 16 L33 40 L15 40 Z" fill="#38bdf8" stroke="#0369a1" stroke-width="3" stroke-linejoin="round"/><path d="M14 16 Q24 4 34 16" fill="none" stroke="#0369a1" stroke-width="3"/></svg>`;
+        case 'grip':
+          return `<svg width="34" height="34" viewBox="0 0 48 48"><path d="M10 36 L26 20 L38 14 L34 22 L28 24 L40 28 L34 32 L22 26 L14 38 Z" fill="#64748b" stroke="#0f172a" stroke-width="2.5" stroke-linejoin="round"/></svg>`;
+        case 'plier':
+          return `<svg width="34" height="34" viewBox="0 0 48 48"><path d="M12 38 L24 24 L36 10 M16 40 L26 26 L38 16" stroke="#ef4444" stroke-width="4" stroke-linecap="round"/><circle cx="25" cy="25" r="4" fill="#94a3b8" stroke="#1e293b" stroke-width="2"/></svg>`;
+        case 'cooler':
+          return `<svg width="34" height="34" viewBox="0 0 48 48"><rect x="8" y="16" width="32" height="24" rx="5" fill="#3b82f6" stroke="#1e3a8a" stroke-width="3"/><rect x="6" y="12" width="36" height="8" rx="3" fill="#ffffff" stroke="#1e3a8a" stroke-width="3"/><rect x="20" y="17" width="8" height="4" rx="1" fill="#f97316"/></svg>`;
+        case 'towel':
+          return `<svg width="34" height="34" viewBox="0 0 48 48"><rect x="10" y="12" width="28" height="26" rx="5" fill="#fde047" stroke="#a16207" stroke-width="3"/><line x1="10" y1="20" x2="38" y2="20" stroke="#f97316" stroke-width="3"/><line x1="10" y1="30" x2="38" y2="30" stroke="#f97316" stroke-width="3"/></svg>`;
+        default: // drink
+          return `<svg width="34" height="34" viewBox="0 0 48 48"><rect x="15" y="14" width="18" height="26" rx="4" fill="#38bdf8" stroke="#0369a1" stroke-width="3"/><rect x="19" y="8" width="10" height="6" rx="2" fill="#f97316" stroke="#7c2d12" stroke-width="2"/></svg>`;
+      }
+    }
+
+    /* =========================================================
+       5. Web Audio API（try-catch保護）
+       ========================================================= */
+    const Sound = {
+      enabled: true,
+      ctx: null,
+      init() {
+        try {
+          if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) this.ctx = new AudioCtx();
+          }
+          if (this.ctx && this.ctx.state === 'suspended') {
+            this.ctx.resume().catch(() => {});
+          }
+        } catch (e) {}
+      },
+      playTone(freq, type, duration, vol = 0.15, slideTo = null) {
+        if (!this.enabled) return;
+        try {
+          this.init();
+          if (!this.ctx) return;
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+          if (slideTo) osc.frequency.exponentialRampToValueAtTime(Math.max(20, slideTo), now + duration);
+          gain.gain.setValueAtTime(vol, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + duration);
+        } catch (e) {}
+      },
+      splash() {
+        this.playTone(420, 'sine', 0.16, 0.18, 160);
+        setTimeout(() => this.playTone(620, 'sine', 0.13, 0.14, 280), 60);
+      },
+      shake() { this.playTone(320, 'triangle', 0.08, 0.12, 500); },
+      reel() { this.playTone(520, 'square', 0.04, 0.05, 620); },
+      hit() {
+        this.playTone(660, 'square', 0.09, 0.14);
+        setTimeout(() => this.playTone(880, 'square', 0.11, 0.15), 85);
+        setTimeout(() => this.playTone(1100, 'square', 0.15, 0.16), 170);
+      },
+      fanfare(isRare) {
+        const notes = isRare ? [523, 659, 784, 1046, 1318] : [523, 659, 784, 1046];
+        notes.forEach((n, i) => setTimeout(() => this.playTone(n, 'triangle', 0.2, 0.18), i * 95));
+      },
+      check() {
+        this.playTone(587, 'sine', 0.08, 0.14);
+        setTimeout(() => this.playTone(880, 'sine', 0.14, 0.14), 65);
+      },
+      miss() { this.playTone(300, 'sawtooth', 0.18, 0.1, 150); }
+    };
+
+    /* =========================================================
+       6. セーブデータ管理（図鑑・もちもの・装備の保存）
+       ========================================================= */
+    const STORAGE_KEY = 'oyako_umizuri_real_v4';
+    const DEFAULT_EQUIP = {
+      teibou: { rig: 'pink_sabiki', bait: 'tube_ami' },
+      sunahama: { rig: 'jet_tenbin', bait: 'jarime' },
+      tsuribori: { rig: 'ukizuri', bait: 'okiami_b' }
+    };
+
+    let saveData = {
+      zukan: {},
+      totalCaught: 0,
+      gear: {},
+      equip: JSON.parse(JSON.stringify(DEFAULT_EQUIP))
+    };
+
+    function loadSave() {
+      try {
+        const raw = window.localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            saveData.zukan = parsed.zukan || {};
+            saveData.totalCaught = Number(parsed.totalCaught) || 0;
+            saveData.gear = parsed.gear || {};
+            if (parsed.equip) {
+              ['teibou', 'sunahama', 'tsuribori'].forEach(st => {
+                if (parsed.equip[st]) {
+                  saveData.equip[st] = {
+                    rig: parsed.equip[st].rig || DEFAULT_EQUIP[st].rig,
+                    bait: parsed.equip[st].bait || DEFAULT_EQUIP[st].bait
+                  };
+                }
+              });
+            }
+          }
+        }
+      } catch (e) {}
+    }
+
+    function persistSave() {
+      try {
+        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(saveData));
+      } catch (e) {}
+    }
+
+    function isSafetyMaster() {
+      return GEAR_DATA.every(g => !!saveData.gear[g.id]);
+    }
+
+    function getCurrentRig(stage = game.stage) {
+      const id = saveData.equip[stage].rig;
+      return TACKLE_DATA[stage].rigs.find(r => r.id === id) || TACKLE_DATA[stage].rigs[0];
+    }
+
+    function getCurrentBait(stage = game.stage) {
+      const id = saveData.equip[stage].bait;
+      return TACKLE_DATA[stage].baits.find(b => b.id === id) || TACKLE_DATA[stage].baits[0];
+    }
+
+    /* =========================================================
+       7. あいしょう・ねらいめ ガイド
+       ========================================================= */
+    function getComboGuide(stage, rigId, baitId) {
+      if (stage === 'teibou') {
+        if (rigId === 'pink_sabiki' && baitId === 'tube_ami') {
+          return { title: '★ きほん バッチリ！', desc: 'てが よごれず かんたん！カタクチイワシ・マイワシ・マアジに ぴったりの コンビだよ。' };
+        }
+        if (rigId === 'mamakari_sabiki' && baitId === 'block_ami') {
+          return { title: '★★ たくさん ゲット コンビ！', desc: 'キラキラと パッと ひろがる エサで、サッパや イワシの 2〜3びき どうじゲットの だいチャンス！' };
+        }
+        if (rigId === 'doutuki' && baitId === 'okiami_t') {
+          return { title: '★★★ おおきな アジ・マサバ ねらい！', desc: 'そこを ねらって おおきな マアジや マサバを ゲット！（たまに ゴンズイも くるから ちゅうい！）' };
+        }
+        return { title: '★ バランス ばつぐん コンビ！', desc: 'いろんな さかなが あつまってくるよ。くみあわせを かえて ためしてみよう！' };
+      }
+      if (stage === 'sunahama') {
+        if (rigId === 'jet_tenbin' && baitId === 'jarime') {
+          return { title: '★★ シロギス だいすき コンビ！', desc: 'うきあがりやすい てんびんと ほそい ジャリメで、シロギスが どんどん つれるよ！' };
+        }
+        if (rigId === 'l_tenbin' && baitId === 'aoisome') {
+          return { title: '★★★ とおくの マコガレイ・イシモチ ねらい！', desc: 'とおくまで とばして おおきい エサで アピール！レアな マコガレイの だいチャンス！' };
+        }
+        if (rigId === 'bukkomi' && (baitId === 'aoisome' || baitId === 'power_isome')) {
+          return { title: '★★ そこの さかな じっくり コンビ！', desc: 'そこに いる イシモチ・メゴチ・マコガレイを じっくり ねらえるよ！' };
+        }
+        return { title: '★ すなはま たんけん コンビ！', desc: 'むしが にがてでも あんしん！すなの うえを ゆっくり ひいてこよう！' };
+      }
+      // tsuribori
+      if (rigId === 'ukizuri' && (baitId === 'okiami_b' || baitId === 'ebi_dango')) {
+        return { title: '★ マダイ きほん コンビ！', desc: 'ウキが みやすくて あわせやすい！ピンクの きれいな マダイを ねらおう！' };
+      }
+      if (rigId === 'myakuzuri' && (baitId === 'ebi_dango' || baitId === 'okiami_b')) {
+        return { title: '★★ シマアジ・カサゴ ねらい コンビ！', desc: 'かべぎわや そこを ねらって レアな シマアジや カサゴを ゲットしよう！' };
+      }
+      if (rigId === 'oyogase' && baitId === 'iki_aji') {
+        return { title: '★★★ おおもの チャレンジ コンビ！', desc: 'ふとい いと＋いきアジ！カンパチや ヒラメの ちょうおおものを ねらえ！' };
+      }
+      return { title: '★ おおもの わくわく コンビ！', desc: 'うみづりぼりの おおきな さかなを しっかり あわせて つりあげよう！' };
+    }
+
+    /* =========================================================
+       8. 厳密なステートマシン & タイマー一元管理
+       ========================================================= */
+    const STATES = {
+      IDLE: 'IDLE',
+      CASTING: 'CASTING',
+      WAITING: 'WAITING',
+      BITE: 'BITE',
+      FIGHTING: 'FIGHTING',
+      RESULT: 'RESULT'
+    };
+
+    const TimerManager = {
+      timeouts: new Set(),
+      intervals: new Set(),
+      rafId: null,
+      setTimeout(fn, delay) {
+        const id = window.setTimeout(() => {
+          this.timeouts.delete(id);
+          fn();
+        }, delay);
+        this.timeouts.add(id);
+        return id;
+      },
+      clearAllTimers() {
+        this.timeouts.forEach(id => window.clearTimeout(id));
+        this.timeouts.clear();
+        this.intervals.forEach(id => window.clearInterval(id));
+        this.intervals.clear();
+      },
+      startLoop(loopFn) {
+        this.stopLoop();
+        const tick = () => {
+          loopFn();
+          this.rafId = window.requestAnimationFrame(tick);
+        };
+        this.rafId = window.requestAnimationFrame(tick);
+      },
+      stopLoop() {
+        if (this.rafId !== null) {
+          window.cancelAnimationFrame(this.rafId);
+          this.rafId = null;
+        }
+      }
+    };
+
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+    const canvasWrap = document.getElementById('canvasWrap');
+    const statusBanner = document.getElementById('statusBanner');
+    const actionBtn = document.getElementById('actionBtn');
+    const hintText = document.getElementById('hintText');
+    const gaugeOverlay = document.getElementById('gaugeOverlay');
+    const gaugeTitle = document.getElementById('gaugeTitle');
+    const gaugeValue = document.getElementById('gaugeValue');
+    const gaugeFill = document.getElementById('gaugeFill');
+    const gaugeMarker = document.getElementById('gaugeMarker');
+    const powerBadge = document.getElementById('powerBadge');
+    const openTackleBtn = document.getElementById('openTackleBtn');
+
+    const game = {
+      tab: 'play',
+      stage: 'teibou',
+      state: STATES.IDLE,
+      time: 0,
+      shakeCount: 0,
+      pullProgress: 0,
+      powerPos: 15,
+      powerDir: 1,
+      castDist: 0,
+      biteDist: 0,
+      bobberTwitch: false,
+      komaseParticles: [],
+      splashes: [],
+      shadows: [],
+      pendingCatch: null,
+      reelHolding: false,
+      modalOpen: false,
+      tackleTab: 'rig',
+      resetStep: 0
+    };
+
+    function resizeCanvas() {
+      const rect = canvasWrap.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) return;
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.floor(rect.width * dpr);
+      canvas.height = Math.floor(rect.height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function spawnShadows(stageName) {
+      game.shadows = [];
+      const count = stageName === 'tsuribori' ? 7 : 5;
+      const types = stageName === 'teibou' ? ['slim', 'tall'] : (stageName === 'sunahama' ? ['flat', 'slim'] : ['tai', 'slim']);
+      for (let i = 0; i < count; i++) {
+        game.shadows.push({
+          x: Math.random() * 240 + 70,
+          y: 0.58 + Math.random() * 0.28,
+          vx: (Math.random() > 0.5 ? 1 : -1) * (0.35 + Math.random() * 0.45),
+          size: stageName === 'tsuribori' ? (22 + Math.random() * 14) : (16 + Math.random() * 12),
+          shape: types[i % types.length],
+          attracted: false
+        });
+      }
+    }
+
+    function addSplash(x, y, count = 10) {
+      for (let i = 0; i < count; i++) {
+        game.splashes.push({
+          x, y,
+          vx: (Math.random() - 0.5) * 4.5,
+          vy: -Math.random() * 4.2 - 1.4,
+          life: 1
+        });
+      }
+    }
+
+    function resetStage(stageName) {
+      TimerManager.clearAllTimers();
+      game.stage = stageName;
+      game.state = STATES.IDLE;
+      game.shakeCount = 0;
+      game.pullProgress = 0;
+      game.powerPos = 15;
+      game.powerDir = 1;
+      game.castDist = 0;
+      game.biteDist = 0;
+      game.bobberTwitch = false;
+      game.komaseParticles = [];
+      game.splashes = [];
+      game.reelHolding = false;
+      spawnShadows(stageName);
+      updateUI();
+    }
+
+    function setBanner(text, isHit = false) {
+      statusBanner.textContent = text;
+      statusBanner.classList.toggle('hit', isHit);
+    }
+
+    function showGauge(title, valText, percent, showMarker = false, markerPos = 0) {
+      gaugeOverlay.classList.add('show');
+      gaugeTitle.textContent = title;
+      gaugeValue.textContent = valText;
+      gaugeFill.style.width = `${Math.max(0, Math.min(100, percent))}%`;
+      if (showMarker) {
+        gaugeMarker.style.display = 'block';
+        gaugeMarker.style.left = `${markerPos}%`;
+      } else {
+        gaugeMarker.style.display = 'none';
+      }
+    }
+
+    function hideGauge() {
+      gaugeOverlay.classList.remove('show');
+    }
+
+    function updateUI() {
+      const rig = getCurrentRig();
+      const bait = getCurrentBait();
+      document.getElementById('curRigLabel').textContent = rig.name;
+      document.getElementById('curBaitLabel').textContent = bait.name;
+      powerBadge.classList.toggle('show', isSafetyMaster());
+
+      // 釣り中（IDLE以外）およびモーダル表示中は装備変更ボタンをロック
+      openTackleBtn.disabled = game.modalOpen || game.state !== STATES.IDLE;
+
+      if (game.modalOpen || game.state === STATES.RESULT) {
+        actionBtn.disabled = true;
+        return;
+      }
+
+      actionBtn.disabled = false;
+
+      if (game.stage === 'teibou') {
+        const needShakes = bait.id === 'block_ami' ? 2 : 3;
+        if (game.state === STATES.IDLE) {
+          hideGauge();
+          setBanner(`${bait.name}を いれて はじめよう！`);
+          actionBtn.className = 'action-btn orange';
+          actionBtn.textContent = '🦐 エサを いれる！';
+          hintText.textContent = 'カゴに エサを いれて うみに おとそう！';
+        } else if (game.state === STATES.CASTING) {
+          showGauge('エサまき（ふりふり）', `${game.shakeCount} / ${needShakes} かい`, (game.shakeCount / needShakes) * 100);
+          setBanner('さおを ふりふり しよう！');
+          actionBtn.className = 'action-btn blue';
+          actionBtn.textContent = '✨ ふりふり！（タップ）';
+          hintText.textContent = 'エサを まいて おさかなを あつめよう！';
+        } else if (game.state === STATES.WAITING) {
+          hideGauge();
+          setBanner('おさかなが あつまってきたよ…');
+          actionBtn.className = 'action-btn blue';
+          actionBtn.textContent = 'じっと まとう…';
+          actionBtn.disabled = true;
+          hintText.textContent = 'ブルブル くるのを まってね！';
+        } else if (game.state === STATES.FIGHTING) {
+          showGauge('まきあげ パワー', `${Math.round(game.pullProgress)}%`, game.pullProgress);
+          setBanner('ブルブル！ヒットだ！', true);
+          actionBtn.className = 'action-btn red';
+          actionBtn.textContent = '🔥 まきあげる！（れんだ！）';
+          hintText.textContent = 'ボタンを いっぱい タップしよう！';
+        }
+      } else if (game.stage === 'sunahama') {
+        if (game.state === STATES.IDLE) {
+          showGauge('なげる パワー', 'タイミングを みて！', game.powerPos, true, game.powerPos);
+          setBanner('パワーを みて なげよう！');
+          actionBtn.className = 'action-btn orange';
+          actionBtn.textContent = '🚀 なげる！';
+          hintText.textContent = rig.id === 'l_tenbin' ? 'Lがた てんびんで とおくまで とぶよ！' : 'ゲージが みぎに いったら タップ！';
+        } else if (game.state === STATES.WAITING) {
+          showGauge('のこり きょり', `${Math.round(game.castDist)} m`, game.castDist);
+          setBanner('ゆっくり まいこもう！');
+          actionBtn.className = 'action-btn blue';
+          actionBtn.textContent = '🌀 ゆっくり まく（ながおし・タップ）';
+          hintText.textContent = 'すなの うえを ゆっくり ひいてこよう！';
+        } else if (game.state === STATES.FIGHTING) {
+          showGauge('ひきあげ パワー', `${Math.round(game.pullProgress)}%`, game.pullProgress);
+          setBanner('プルプル！ヒットだ！', true);
+          actionBtn.className = 'action-btn red';
+          actionBtn.textContent = '🔥 ひきあげる！（れんだ！）';
+          hintText.textContent = 'にげられる まえに れんだしよう！';
+        }
+      } else if (game.stage === 'tsuribori') {
+        const isMyaku = rig.id === 'myakuzuri';
+        if (game.state === STATES.IDLE) {
+          hideGauge();
+          setBanner('おおものが いっぱい いるよ！');
+          actionBtn.className = 'action-btn orange';
+          actionBtn.textContent = '🎣 しかけを いれる！';
+          hintText.textContent = isMyaku ? 'さおさきの コツコツを みよう！' : 'ウキが しずむのを よく みよう！';
+        } else if (game.state === STATES.WAITING) {
+          hideGauge();
+          setBanner(game.bobberTwitch
+            ? (isMyaku ? 'さおさきが コツコツ してるよ…！' : 'ウキが ピクピク してるよ…！')
+            : (isMyaku ? 'さおさきを よく みてね…' : 'ウキを よく みてね…'));
+          actionBtn.className = 'action-btn blue';
+          actionBtn.textContent = 'ぐっと ひくまで まとう…';
+          hintText.textContent = 'はやまって おさないで まってね！';
+        } else if (game.state === STATES.BITE) {
+          hideGauge();
+          setBanner('いま だ！あわせる！', true);
+          actionBtn.className = 'action-btn red';
+          actionBtn.textContent = '⚡ あわせる！（タップ！）';
+          hintText.textContent = 'いそいで タップして ハリを かけよう！';
+        } else if (game.state === STATES.FIGHTING) {
+          showGauge('テンション ゲージ', `${Math.round(game.pullProgress)}%`, game.pullProgress);
+          setBanner('おおものだ！ひっぱれ！', true);
+          actionBtn.className = 'action-btn red';
+          actionBtn.textContent = '💪 ひっぱる！（れんだ！）';
+          hintText.textContent = rig.id === 'oyogase' ? 'ふとい いとだから つよく ひっぱれるよ！' : 'パパと いっしょに れんだしよう！';
+        }
+      }
+    }
+
+    /* =========================================================
+       9. 仕掛け＆エサの相性を反映した抽選ロジック（全16種）
+       ========================================================= */
+    function pickFish(stage) {
+      const rigId = saveData.equip[stage].rig;
+      const baitId = saveData.equip[stage].bait;
+      const rareBoost = isSafetyMaster() ? 1.8 : 1.0;
+
+      const weights = {};
+      if (stage === 'teibou') {
+        weights.katakuchi = 26;
+        weights.maiwashi = 22;
+        weights.sappa = 20;
+        weights.maaji = 18;
+        weights.masaba = 14 * rareBoost;
+        weights.gonzui = 7;
+
+        if (rigId === 'pink_sabiki') { weights.katakuchi += 12; weights.maiwashi += 10; weights.maaji += 12; }
+        if (rigId === 'mamakari_sabiki') { weights.sappa += 18; weights.masaba += 12; weights.maiwashi += 8; }
+        if (rigId === 'doutuki') { weights.maaji += 16; weights.masaba += 16; weights.gonzui += 10; }
+
+        if (baitId === 'block_ami') { weights.maiwashi += 12; weights.sappa += 10; weights.katakuchi += 8; }
+        if (baitId === 'okiami_t') { weights.masaba += 16; weights.maaji += 14; weights.gonzui += 6; }
+      } else if (stage === 'sunahama') {
+        weights.shirogisu = 28;
+        weights.mahaze = 22;
+        weights.megochi = 18;
+        weights.ishimochi = 14;
+        weights.makogarei = 8 * rareBoost;
+        weights.gonzui = 5;
+
+        if (rigId === 'jet_tenbin') { weights.shirogisu += 18; weights.mahaze += 12; }
+        if (rigId === 'l_tenbin') { weights.ishimochi += 16; weights.makogarei += 18 * rareBoost; weights.shirogisu += 6; }
+        if (rigId === 'bukkomi') { weights.ishimochi += 14; weights.megochi += 14; weights.makogarei += 12 * rareBoost; weights.gonzui += 6; }
+
+        if (baitId === 'jarime') { weights.shirogisu += 26; }
+        if (baitId === 'power_isome') { weights.mahaze += 14; weights.megochi += 10; weights.shirogisu += 8; }
+        if (baitId === 'aoisome') { weights.makogarei += 20 * rareBoost; weights.ishimochi += 16; }
+      } else {
+        weights.madai = 28;
+        weights.kasago = 22;
+        weights.shimaaji = 16 * rareBoost;
+        weights.kanpachi = 10 * rareBoost;
+        weights.hirame = 10 * rareBoost;
+
+        if (rigId === 'ukizuri') { weights.madai += 20; weights.shimaaji += 8; }
+        if (rigId === 'myakuzuri') { weights.shimaaji += 20 * rareBoost; weights.kasago += 18; }
+        if (rigId === 'oyogase') { weights.kanpachi += 24 * rareBoost; weights.hirame += 22 * rareBoost; }
+
+        if (baitId === 'okiami_b') { weights.madai += 12; weights.kasago += 14; }
+        if (baitId === 'ebi_dango') { weights.madai += 18; weights.shimaaji += 16; }
+        if (baitId === 'iki_aji') { weights.kanpachi += 28 * rareBoost; weights.hirame += 26 * rareBoost; }
+      }
+
+      const entries = Object.entries(weights);
+      const total = entries.reduce((s, [, w]) => s + w, 0);
+      let r = Math.random() * total;
+      let chosenId = entries[0][0];
+      for (const [id, w] of entries) {
+        r -= w;
+        if (r <= 0) { chosenId = id; break; }
+      }
+      return FISH_DATA.find(f => f.id === chosenId) || FISH_DATA[0];
+    }
+
+    function completeCatch() {
+      TimerManager.clearAllTimers();
+      game.state = STATES.RESULT;
+      game.modalOpen = true;
+      game.reelHolding = false;
+      updateUI();
+
+      const rig = getCurrentRig();
+      const bait = getCurrentBait();
+      const fish = pickFish(game.stage);
+
+      let count = 1;
+      if (game.stage === 'teibou' && fish.id !== 'gonzui') {
+        const multiBonus = rig.id === 'mamakari_sabiki' ? 0.25 : 0;
+        const roll = Math.random();
+        if (roll < 0.16 + multiBonus * 0.5) count = 3;
+        else if (roll < 0.42 + multiBonus) count = 2;
+      }
+
+      let sizeBonus = 0;
+      if (rig.id === 'doutuki' || bait.id === 'okiami_t' || (fish.id === 'shirogisu' && bait.id === 'jarime')) {
+        sizeBonus = 2;
+      }
+      const cm = Math.min(fish.maxCm + sizeBonus, Math.floor(fish.minCm + Math.random() * (fish.maxCm - fish.minCm + 1)) + sizeBonus);
+      const prev = saveData.zukan[fish.id];
+      const isNew = !prev || prev.count === 0;
+      const isRecord = !isNew && cm > prev.maxCm;
+
+      game.pendingCatch = { fish, count, cm };
+      Sound.fanfare(fish.rarity >= 3 || count >= 2);
+
+      document.getElementById('resultBadge').textContent =
+        fish.danger === 'danger' ? '☠️ きけんざかな ちゅうい！' :
+        (count > 1 ? `すごい！${count}ひき どうじゲット！` :
+        (fish.rarity === 3 ? 'ちょうレア おおもの！' : 'やったね！'));
+      document.getElementById('resultTitle').textContent =
+        count > 1 ? `${fish.name} が いっぱい！` : 'おさかな ゲット！';
+
+      const stageEl = document.getElementById('resultFishStage');
+      stageEl.innerHTML = '';
+      const svgWidth = count === 1 ? 260 : (count === 2 ? 156 : 112);
+      for (let i = 0; i < count; i++) {
+        stageEl.innerHTML += createFishSVG(fish, svgWidth);
+      }
+
+      document.getElementById('resultFishName').textContent = fish.name;
+      document.getElementById('resultSize').textContent = `${cm} cm`;
+      document.getElementById('resultRarity').textContent = '★'.repeat(fish.rarity);
+      document.getElementById('resultPlace').textContent = STAGE_NAMES[game.stage];
+
+      const newPill = document.getElementById('resultNewRecord');
+      if (isNew) {
+        newPill.textContent = 'NEW！';
+        newPill.style.display = 'inline-block';
+      } else if (isRecord) {
+        newPill.textContent = 'しんきろく！';
+        newPill.style.display = 'inline-block';
+      } else {
+        newPill.style.display = 'none';
+      }
+
+      const alertEl = document.getElementById('resultDangerAlert');
+      if (fish.danger !== 'none') {
+        alertEl.textContent = fish.alertText;
+        alertEl.className = `danger-alert show ${fish.danger === 'warn' ? 'warn' : ''}`;
+      } else {
+        alertEl.className = 'danger-alert';
+      }
+
+      document.getElementById('resultMiwakeBox').innerHTML = `🔍 <strong>みわけかた ポイント</strong><br>${fish.miwake}`;
+      document.getElementById('resultStudyBox').innerHTML =
+        `📘 <strong>しかけ・エサ メモ</strong><br>「${rig.name}」×「${bait.name}」で ${fish.name} が つれたよ！`;
+      document.getElementById('resultMemo').innerHTML = `<p>🍳 <strong>おすすめ りょうり</strong><br>${fish.cook}</p>`;
+
+      document.getElementById('resultModal').classList.add('show');
+    }
+
+    /* =========================================================
+       10. アクションボタン処理（pointerdown統一）
+       ========================================================= */
+    function handleActionDown(e) {
+      e.preventDefault();
+      if (actionBtn.disabled || game.modalOpen || game.state === STATES.RESULT) return;
+
+      Sound.init();
+      const rect = canvasWrap.getBoundingClientRect();
+      const cx = rect.width * 0.56;
+      const waterY = rect.height * 0.44;
+      const rig = getCurrentRig();
+      const bait = getCurrentBait();
+
+      if (game.stage === 'teibou') {
+        const needShakes = bait.id === 'block_ami' ? 2 : 3;
+        if (game.state === STATES.IDLE) {
+          Sound.splash();
+          addSplash(cx, waterY, 12);
+          game.state = STATES.CASTING;
+          game.shakeCount = 0;
+          updateUI();
+        } else if (game.state === STATES.CASTING) {
+          Sound.shake();
+          game.shakeCount++;
+          const pCount = bait.id === 'block_ami' ? 18 : 12;
+          for (let i = 0; i < pCount; i++) {
+            game.komaseParticles.push({
+              x: cx + (Math.random() - 0.5) * 34,
+              y: waterY + 34 + Math.random() * 20,
+              vy: 0.4 + Math.random() * 0.5,
+              vx: (Math.random() - 0.5) * 0.9,
+              color: bait.particleColor,
+              life: 1
+            });
+          }
+          game.shadows.forEach(s => { s.attracted = true; });
+          if (game.shakeCount >= needShakes) {
+            game.state = STATES.WAITING;
+            updateUI();
+            const waitMs = bait.id === 'block_ami' ? 750 : 1200;
+            TimerManager.setTimeout(() => {
+              if (game.stage !== 'teibou' || game.state !== STATES.WAITING) return;
+              game.state = STATES.FIGHTING;
+              game.pullProgress = rig.id === 'pink_sabiki' ? 28 : 22;
+              Sound.hit();
+              updateUI();
+            }, waitMs + Math.random() * 700);
+          } else {
+            updateUI();
+          }
+        } else if (game.state === STATES.FIGHTING) {
+          Sound.reel();
+          game.pullProgress += rig.id === 'pink_sabiki' ? 20 : 17;
+          addSplash(cx, waterY, 5);
+          if (game.pullProgress >= 100) completeCatch();
+          else updateUI();
+        }
+      } else if (game.stage === 'sunahama') {
+        if (game.state === STATES.IDLE) {
+          Sound.splash();
+          const distBonus = rig.id === 'l_tenbin' ? 15 : 0;
+          game.castDist = Math.min(98, Math.max(25, Math.round(game.powerPos * 0.6 + 20 + distBonus)));
+          game.biteDist = Math.max(8, Math.round(game.castDist * (0.25 + Math.random() * 0.45)));
+          addSplash(rect.width * 0.72, waterY, 14);
+          game.state = STATES.WAITING;
+          updateUI();
+        } else if (game.state === STATES.WAITING) {
+          game.reelHolding = true;
+          Sound.reel();
+          advanceReeling(5);
+        } else if (game.state === STATES.FIGHTING) {
+          Sound.reel();
+          game.pullProgress += rig.id === 'jet_tenbin' ? 19 : 16;
+          addSplash(rect.width * 0.58, waterY, 6);
+          if (game.pullProgress >= 100) completeCatch();
+          else updateUI();
+        }
+      } else if (game.stage === 'tsuribori') {
+        if (game.state === STATES.IDLE) {
+          Sound.splash();
+          addSplash(cx, waterY, 14);
+          startTsuriboriWait();
+        } else if (game.state === STATES.WAITING) {
+          Sound.miss();
+          TimerManager.clearAllTimers();
+          setBanner('まだ はやいよ！ぐっと ひくまで まとう！');
+          TimerManager.setTimeout(() => {
+            if (game.stage === 'tsuribori' && game.state === STATES.WAITING) startTsuriboriWait();
+          }, 850);
+        } else if (game.state === STATES.BITE) {
+          TimerManager.clearAllTimers();
+          Sound.hit();
+          game.state = STATES.FIGHTING;
+          game.pullProgress = rig.id === 'oyogase' ? 30 : 22;
+          addSplash(cx, waterY, 16);
+          updateUI();
+        } else if (game.state === STATES.FIGHTING) {
+          Sound.reel();
+          game.pullProgress += rig.id === 'oyogase' ? 18 : 14;
+          addSplash(cx, waterY, 7);
+          if (game.pullProgress >= 100) completeCatch();
+          else updateUI();
+        }
+      }
+    }
+
+    function startTsuriboriWait() {
+      TimerManager.clearAllTimers();
+      game.state = STATES.WAITING;
+      game.bobberTwitch = false;
+      updateUI();
+
+      const rig = getCurrentRig('tsuribori');
+      const bait = getCurrentBait('tsuribori');
+      const baseWait = bait.id === 'okiami_b' ? 750 : 1050;
+      const biteWindow = rig.id === 'ukizuri' ? 2400 : 1900;
+
+      TimerManager.setTimeout(() => {
+        if (game.stage !== 'tsuribori' || game.state !== STATES.WAITING) return;
+        game.bobberTwitch = true;
+        Sound.shake();
+        updateUI();
+
+        TimerManager.setTimeout(() => {
+          if (game.stage !== 'tsuribori' || game.state !== STATES.WAITING) return;
+          game.state = STATES.BITE;
+          Sound.hit();
+          updateUI();
+
+          TimerManager.setTimeout(() => {
+            if (game.stage !== 'tsuribori' || game.state !== STATES.BITE) return;
+            Sound.miss();
+            game.state = STATES.WAITING;
+            game.bobberTwitch = false;
+            setBanner('おしい！もう いっかい チャレンジ！');
+            TimerManager.setTimeout(() => {
+              if (game.stage === 'tsuribori' && game.state === STATES.WAITING) startTsuriboriWait();
+            }, 950);
+          }, biteWindow);
+        }, 650 + Math.random() * 550);
+      }, baseWait + Math.random() * 800);
+    }
+
+    function advanceReeling(amount) {
+      if (game.stage !== 'sunahama' || game.state !== STATES.WAITING) return;
+      game.castDist = Math.max(0, game.castDist - amount);
+      if (game.castDist <= game.biteDist) {
+        game.reelHolding = false;
+        game.state = STATES.FIGHTING;
+        game.pullProgress = 22;
+        Sound.hit();
+      }
+      updateUI();
+    }
+
+    actionBtn.addEventListener('pointerdown', handleActionDown);
+    window.addEventListener('pointerup', () => { game.reelHolding = false; });
+    window.addEventListener('pointercancel', () => { game.reelHolding = false; });
+
+    /* =========================================================
+       11. Canvas 描画ループ（リアル魚影＆選んだしかけを反映）
+       ========================================================= */
+    function renderFrame() {
+      if (game.tab !== 'play') return;
+      const w = canvasWrap.clientWidth;
+      const h = canvasWrap.clientHeight;
+      if (w <= 0 || h <= 0) return;
+
+      const waterY = h * 0.44;
+      const rig = getCurrentRig();
+      game.time += 0.03;
+
+      if (game.stage === 'sunahama' && game.state === STATES.IDLE && !game.modalOpen) {
+        game.powerPos += game.powerDir * 2.2;
+        if (game.powerPos >= 98) { game.powerPos = 98; game.powerDir = -1; }
+        if (game.powerPos <= 4) { game.powerPos = 4; game.powerDir = 1; }
+        showGauge('なげる パワー', 'タイミングを みて！', game.powerPos, true, game.powerPos);
+      }
+
+      if (game.stage === 'sunahama' && game.state === STATES.WAITING && game.reelHolding && !game.modalOpen) {
+        if (Math.floor(game.time * 20) % 4 === 0) Sound.reel();
+        advanceReeling(0.6);
+      }
+
+      if (game.state === STATES.FIGHTING && !game.modalOpen) {
+        const decay = (game.stage === 'tsuribori' && rig.id !== 'oyogase') ? 0.15 : 0.08;
+        game.pullProgress = Math.max(8, game.pullProgress - decay);
+        showGauge(
+          game.stage === 'tsuribori' ? 'テンション ゲージ' : 'ひきあげ パワー',
+          `${Math.round(game.pullProgress)}%`,
+          game.pullProgress
+        );
+      }
+
+      // 空
+      const skyGrad = ctx.createLinearGradient(0, 0, 0, waterY);
+      skyGrad.addColorStop(0, '#38bdf8');
+      skyGrad.addColorStop(1, '#e0f2fe');
+      ctx.fillStyle = skyGrad;
+      ctx.fillRect(0, 0, w, waterY);
+
+      ctx.fillStyle = '#fde047';
+      ctx.beginPath();
+      ctx.arc(w - 40, 34, 19, 0, Math.PI * 2);
+      ctx.fill();
+      drawCloud(w * 0.22 + Math.sin(game.time * 0.3) * 8, 36, 0.8);
+      drawCloud(w * 0.62 + Math.cos(game.time * 0.25) * 6, 48, 0.65);
+
+      // 海
+      const seaGrad = ctx.createLinearGradient(0, waterY, 0, h);
+      seaGrad.addColorStop(0, '#0ea5e9');
+      seaGrad.addColorStop(1, '#0369a1');
+      ctx.fillStyle = seaGrad;
+      ctx.fillRect(0, waterY, w, h - waterY);
+
+      // ステージ背景
+      if (game.stage === 'teibou') {
+        ctx.fillStyle = '#cbd5e1';
+        ctx.fillRect(0, waterY - 24, w * 0.27, h - waterY + 24);
+        ctx.fillStyle = '#94a3b8';
+        ctx.fillRect(0, waterY - 24, w * 0.27, 10);
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(w * 0.24, waterY - 24);
+        ctx.lineTo(w * 0.24, waterY - 52);
+        ctx.moveTo(0, waterY - 46);
+        ctx.lineTo(w * 0.24, waterY - 46);
+        ctx.stroke();
+      } else if (game.stage === 'sunahama') {
+        ctx.fillStyle = '#fde68a';
+        ctx.beginPath();
+        ctx.moveTo(0, waterY - 12);
+        ctx.quadraticCurveTo(w * 0.25, waterY + 6, w * 0.35, h);
+        ctx.lineTo(0, h);
+        ctx.closePath();
+        ctx.fill();
+      } else {
+        ctx.fillStyle = '#b45309';
+        ctx.fillRect(0, waterY - 16, w * 0.25, 20);
+        ctx.fillRect(w * 0.85, waterY - 10, w * 0.15, 14);
+        ctx.strokeStyle = '#fef3c7';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(w * 0.25, waterY + 6, w * 0.6, 10);
+      }
+
+      // リアルな魚影（体型ごとに描き分け）
+      const targetX = w * 0.56;
+      game.shadows.forEach(s => {
+        if (s.attracted) s.x += (targetX - s.x) * 0.015;
+        else {
+          s.x += s.vx;
+          if (s.x < w * 0.32 || s.x > w * 0.88) s.vx *= -1;
+        }
+        const sy = h * s.y;
+        const ry = s.shape === 'tai' || s.shape === 'tall' ? s.size * 0.52 : (s.shape === 'flat' ? s.size * 0.45 : s.size * 0.3);
+        ctx.save();
+        ctx.translate(s.x, sy);
+        if (s.vx < 0 && !s.attracted) ctx.scale(-1, 1);
+        ctx.fillStyle = 'rgba(12, 74, 110, 0.38)';
+        ctx.beginPath();
+        ctx.ellipse(0, 0, s.size, ry, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(-s.size + 2, 0);
+        ctx.lineTo(-s.size - 10, -ry * 0.9);
+        ctx.lineTo(-s.size - 5, 0);
+        ctx.lineTo(-s.size - 10, ry * 0.9);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      });
+
+      // コマセの粒
+      game.komaseParticles.forEach(p => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.life -= 0.012;
+        ctx.globalAlpha = Math.max(0, p.life);
+        ctx.fillStyle = p.color || '#fb923c';
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 3.2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.globalAlpha = 1;
+      });
+      game.komaseParticles = game.komaseParticles.filter(p => p.life > 0);
+
+      // 波
+      ctx.strokeStyle = 'rgba(255,255,255,0.65)';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      for (let x = 0; x <= w; x += 12) {
+        const y = waterY + Math.sin(x * 0.04 + game.time * 2) * 3.5;
+        if (x === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+
+      // 釣り竿
+      const rodBaseX = w * 0.14;
+      const rodBaseY = waterY - 20;
+      let rodBend = game.state === STATES.FIGHTING ? 26 + Math.sin(game.time * 16) * 7 : 0;
+      if (rig.id === 'myakuzuri' && game.bobberTwitch && game.state === STATES.WAITING) {
+        rodBend += Math.sin(game.time * 32) * 5;
+      }
+      if (rig.id === 'myakuzuri' && game.state === STATES.BITE) {
+        rodBend += 18;
+      }
+      const rodTipX = w * 0.44;
+      const rodTipY = waterY - 64 + rodBend;
+
+      ctx.strokeStyle = '#1e293b';
+      ctx.lineWidth = rig.id === 'oyogase' ? 6 : 4.5;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(rodBaseX, rodBaseY);
+      ctx.quadraticCurveTo(w * 0.3, waterY - 68, rodTipX, rodTipY);
+      ctx.stroke();
+
+      // 糸・しかけ・ウキの描画
+      if (game.state !== STATES.IDLE) {
+        let bobX = w * 0.56;
+        if (game.stage === 'sunahama') {
+          bobX = w * (0.38 + (game.castDist / 100) * 0.46);
+        }
+        let bobY = waterY + Math.sin(game.time * 3) * 3;
+        if (game.bobberTwitch && game.state === STATES.WAITING) {
+          bobY += Math.sin(game.time * 28) * 3.5;
+        }
+        if (game.state === STATES.BITE || game.state === STATES.FIGHTING) {
+          bobY += 14 + Math.sin(game.time * 22) * 4;
+        }
+
+        ctx.strokeStyle = rig.id === 'oyogase' ? '#c7d2fe' : 'rgba(255,255,255,0.85)';
+        ctx.lineWidth = rig.id === 'oyogase' ? 3 : 2;
+        ctx.beginPath();
+        ctx.moveTo(rodTipX, rodTipY);
+        ctx.lineTo(bobX, bobY);
+        ctx.stroke();
+
+        ctx.strokeStyle = 'rgba(255,255,255,0.55)';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(bobX, bobY);
+        ctx.lineTo(bobX, bobY + 46);
+        ctx.stroke();
+
+        if (game.stage === 'teibou') {
+          for (let i = 1; i <= 3; i++) {
+            ctx.fillStyle = rig.id === 'mamakari_sabiki' ? '#fde047' : '#f472b6';
+            ctx.beginPath();
+            ctx.arc(bobX + (i % 2 === 0 ? 7 : -7), bobY + i * 10, 3, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.fillStyle = '#94a3b8';
+          ctx.fillRect(bobX - 5, bobY + 38, 10, 10);
+        } else if (game.stage === 'sunahama') {
+          ctx.fillStyle = rig.color;
+          ctx.beginPath();
+          ctx.arc(bobX, bobY + 44, 6, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        if (rig.id !== 'myakuzuri') {
+          ctx.fillStyle = rig.color || '#ef4444';
+          ctx.beginPath();
+          ctx.arc(bobX, bobY - 4, 8, Math.PI, 0);
+          ctx.fill();
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.arc(bobX, bobY - 4, 8, 0, Math.PI);
+          ctx.fill();
+          ctx.strokeStyle = '#1e293b';
+          ctx.lineWidth = 2;
+          ctx.stroke();
+        }
+      }
+
+      // 水しぶき
+      game.splashes.forEach(sp => {
+        sp.x += sp.vx;
+        sp.y += sp.vy;
+        sp.vy += 0.22;
+        sp.life -= 0.03;
+        ctx.fillStyle = `rgba(255,255,255,${Math.max(0, sp.life)})`;
+        ctx.beginPath();
+        ctx.arc(sp.x, sp.y, 4, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      game.splashes = game.splashes.filter(sp => sp.life > 0);
+    }
+
+    function drawCloud(x, y, scale) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(scale, scale);
+      ctx.fillStyle = 'rgba(255,255,255,0.85)';
+      ctx.beginPath();
+      ctx.arc(0, 0, 16, 0, Math.PI * 2);
+      ctx.arc(16, -4, 20, 0, Math.PI * 2);
+      ctx.arc(34, 0, 15, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    /* =========================================================
+       12. しかけ・エサ選択モーダル描画
+       ========================================================= */
+    function renderTackleModal() {
+      const stage = game.stage;
+      const curRig = getCurrentRig(stage);
+      const curBait = getCurrentBait(stage);
+
+      document.getElementById('tackleStageBadge').textContent = STAGE_NAMES[stage];
+      const guide = getComboGuide(stage, curRig.id, curBait.id);
+      document.getElementById('comboTitle').textContent = guide.title;
+      document.getElementById('comboDesc').textContent = guide.desc;
+
+      document.getElementById('tackleTabRig').classList.toggle('active', game.tackleTab === 'rig');
+      document.getElementById('tackleTabBait').classList.toggle('active', game.tackleTab === 'bait');
+
+      const list = document.getElementById('tackleList');
+      list.innerHTML = '';
+      const items = game.tackleTab === 'rig' ? TACKLE_DATA[stage].rigs : TACKLE_DATA[stage].baits;
+      const selectedId = game.tackleTab === 'rig' ? curRig.id : curBait.id;
+
+      items.forEach(item => {
+        const isSel = item.id === selectedId;
+        const card = document.createElement('div');
+        card.className = `tackle-item ${isSel ? 'selected' : ''}`;
+        card.innerHTML = `
+          <div class="tackle-svg">${createTackleSVG(item.id)}</div>
+          <div class="tackle-body">
+            <div class="tackle-name">
+              <span>${item.name}</span>
+              ${isSel ? '<span class="tackle-selected-mark">えらびちゅう</span>' : ''}
+            </div>
+            <div class="tackle-badge">${item.badge}</div>
+            <div class="tackle-memo">${item.memo}</div>
+          </div>
+        `;
+        card.addEventListener('click', () => {
+          if (game.tackleTab === 'rig') saveData.equip[stage].rig = item.id;
+          else saveData.equip[stage].bait = item.id;
+          persistSave();
+          Sound.check();
+          renderTackleModal();
+          updateUI();
+        });
+        list.appendChild(card);
+      });
+    }
+
+    /* =========================================================
+       13. ずかん（リアルSVG＆ヒント機能）・もちもの描画
+       ========================================================= */
+    function renderZukan() {
+      const grid = document.getElementById('zukanGrid');
+      const caughtKinds = FISH_DATA.filter(f => saveData.zukan[f.id] && saveData.zukan[f.id].count > 0).length;
+      document.getElementById('zukanCount').textContent = caughtKinds;
+      document.getElementById('coolerCount').textContent = saveData.totalCaught;
+      document.getElementById('navZukanLabel').textContent = `ずかん (${caughtKinds}/16)`;
+
+      grid.innerHTML = '';
+      FISH_DATA.forEach(fish => {
+        const rec = saveData.zukan[fish.id];
+        const unlocked = rec && rec.count > 0;
+        const card = document.createElement('div');
+        card.className = `fish-card ${unlocked ? '' : 'locked'}`;
+        card.innerHTML = `
+          ${unlocked && fish.danger === 'danger' ? '<div class="danger-mini">☠️ どく</div>' : ''}
+          ${unlocked && fish.danger === 'warn' ? '<div class="danger-mini">⚠️ トゲ</div>' : ''}
+          <div class="rarity">${'★'.repeat(fish.rarity)}</div>
+          <div class="fish-svg-box">${createFishSVG(fish, 160)}</div>
+          <div class="fish-name">${unlocked ? fish.name : '？？？'}</div>
+          ${unlocked
+            ? `<div class="fish-meta">さいだい ${rec.maxCm} cm / ${rec.count}ひき</div>`
+            : `<div class="fish-hint">タップで ヒントを みる！</div>`
+          }
+        `;
+        card.addEventListener('click', () => openDetailModal(fish, rec, unlocked));
+        grid.appendChild(card);
+      });
+    }
+
+    function openDetailModal(fish, rec, unlocked) {
+      Sound.check();
+      game.modalOpen = true;
+      updateUI();
+      document.getElementById('detailRarity').textContent = unlocked ? '★'.repeat(fish.rarity) : '🔎 つりかた ヒント';
+      const stageEl = document.getElementById('detailFishStage');
+      stageEl.innerHTML = createFishSVG(fish, 280);
+      if (!unlocked) {
+        const svg = stageEl.querySelector('svg');
+        if (svg) svg.style.filter = 'brightness(0) opacity(0.24)';
+      }
+
+      document.getElementById('detailFishName').textContent = unlocked ? fish.name : 'まだ つれていない さかな';
+      document.getElementById('detailStatsWrap').style.display = unlocked ? 'flex' : 'none';
+
+      const alertEl = document.getElementById('detailDangerAlert');
+      const miwakeEl = document.getElementById('detailMiwakeBox');
+
+      if (unlocked) {
+        document.getElementById('detailMaxSize').textContent = `さいだい ${rec.maxCm} cm`;
+        document.getElementById('detailCount').textContent = `${rec.count} ひき つったよ`;
+        document.getElementById('detailPlace').textContent = STAGE_NAMES[fish.stage];
+
+        if (fish.danger !== 'none') {
+          alertEl.textContent = fish.alertText;
+          alertEl.className = `danger-alert show ${fish.danger === 'warn' ? 'warn' : ''}`;
+        } else {
+          alertEl.className = 'danger-alert';
+        }
+
+        miwakeEl.style.display = 'block';
+        miwakeEl.innerHTML = `🔍 <strong>みわけかた ポイント</strong><br>${fish.miwake}`;
+        document.getElementById('detailMemo').innerHTML = `<p>🍳 <strong>おすすめ りょうり</strong><br>${fish.cook}</p>`;
+      } else {
+        alertEl.className = 'danger-alert';
+        miwakeEl.style.display = 'none';
+        document.getElementById('detailMemo').innerHTML = `
+          <p>📍 <strong>つりかた ヒント：</strong><br>「${STAGE_NAMES[fish.stage]}」で<br>「${fish.hintRig}」の しかけと<br>「${fish.hintBait}」の エサを つかってみよう！</p>
+        `;
+      }
+      document.getElementById('detailModal').classList.add('show');
+    }
+
+    function renderGear() {
+      const list = document.getElementById('gearList');
+      const checkedCount = GEAR_DATA.filter(g => !!saveData.gear[g.id]).length;
+      const master = checkedCount === GEAR_DATA.length;
+
+      document.querySelector('[data-tab="gear"] span:last-child').textContent = `もちもの (${checkedCount}/8)`;
+      const banner = document.getElementById('masterBanner');
+      banner.classList.toggle('incomplete', !master);
+      document.getElementById('masterTitle').textContent =
+        master ? '👑 あんぜん マスター！' : 'うみに いく じゅんびを しよう！';
+      document.getElementById('masterDesc').textContent =
+        master ? '✨ レアざかなの つれる かくりつが アップちゅう！' : '8つ ぜんぶ チェックすると レアざかなが つれやすくなるよ！';
+
+      list.innerHTML = '';
+      GEAR_DATA.forEach(item => {
+        const checked = !!saveData.gear[item.id];
+        const card = document.createElement('div');
+        card.className = `gear-card ${checked ? 'checked' : ''}`;
+        card.innerHTML = `
+          <div class="gear-icon">${createGearSVG(item.icon)}</div>
+          <div class="gear-info">
+            <div class="gear-name">${item.name}</div>
+            <div class="gear-desc">${item.desc}</div>
+          </div>
+          <div class="gear-check">${checked ? 'じゅんび\nOK！' : 'チェック'}</div>
+        `;
+        card.addEventListener('click', () => {
+          saveData.gear[item.id] = !saveData.gear[item.id];
+          persistSave();
+          if (isSafetyMaster() && saveData.gear[item.id]) Sound.fanfare(true);
+          else Sound.check();
+          renderGear();
+          updateUI();
+        });
+        list.appendChild(card);
+      });
+    }
+
+    /* =========================================================
+       14. イベントリスナー & 初期化
+       ========================================================= */
+    openTackleBtn.addEventListener('click', () => {
+      if (openTackleBtn.disabled) return;
+      Sound.check();
+      game.modalOpen = true;
+      game.tackleTab = 'rig';
+      updateUI();
+      renderTackleModal();
+      document.getElementById('tackleModal').classList.add('show');
+    });
+
+    document.getElementById('tackleTabRig').addEventListener('click', () => {
+      game.tackleTab = 'rig';
+      Sound.check();
+      renderTackleModal();
+    });
+
+    document.getElementById('tackleTabBait').addEventListener('click', () => {
+      game.tackleTab = 'bait';
+      Sound.check();
+      renderTackleModal();
+    });
+
+    document.getElementById('closeTackleBtn').addEventListener('click', () => {
+      Sound.check();
+      document.getElementById('tackleModal').classList.remove('show');
+      game.modalOpen = false;
+      updateUI();
+    });
+
+    document.getElementById('saveCoolerBtn').addEventListener('click', () => {
+      if (game.pendingCatch) {
+        const { fish, count, cm } = game.pendingCatch;
+        if (!saveData.zukan[fish.id]) saveData.zukan[fish.id] = { count: 0, maxCm: 0 };
+        saveData.zukan[fish.id].count += count;
+        if (cm > saveData.zukan[fish.id].maxCm) saveData.zukan[fish.id].maxCm = cm;
+        saveData.totalCaught += count;
+        persistSave();
+        renderZukan();
+        game.pendingCatch = null;
+      }
+      Sound.check();
+      document.getElementById('resultModal').classList.remove('show');
+      game.modalOpen = false;
+      resetStage(game.stage);
+    });
+
+    document.getElementById('closeDetailBtn').addEventListener('click', () => {
+      document.getElementById('detailModal').classList.remove('show');
+      game.modalOpen = false;
+      updateUI();
+    });
+
+    // 2段階リセット確認
+    document.getElementById('resetOpenBtn').addEventListener('click', () => {
+      game.resetStep = 1;
+      game.modalOpen = true;
+      updateUI();
+      document.getElementById('resetModalTitle').textContent = 'データを けしますか？';
+      document.getElementById('resetModalDesc').innerHTML = 'ずかんや クーラーボックスの きろくが<br>さいしょからに なります。';
+      document.getElementById('confirmResetBtn').textContent = 'つぎへ';
+      document.getElementById('resetModal').classList.add('show');
+    });
+
+    document.getElementById('cancelResetBtn').addEventListener('click', () => {
+      game.resetStep = 0;
+      game.modalOpen = false;
+      document.getElementById('resetModal').classList.remove('show');
+      updateUI();
+    });
+
+    document.getElementById('confirmResetBtn').addEventListener('click', () => {
+      if (game.resetStep === 1) {
+        game.resetStep = 2;
+        document.getElementById('resetModalTitle').textContent = 'ほんとうに けしますか？';
+        document.getElementById('resetModalDesc').innerHTML = 'いちど けすと もとに もどせません。<br>だいじょうぶ ですか？';
+        document.getElementById('confirmResetBtn').textContent = 'リセットする';
+      } else {
+        saveData = {
+          zukan: {},
+          totalCaught: 0,
+          gear: {},
+          equip: JSON.parse(JSON.stringify(DEFAULT_EQUIP))
+        };
+        persistSave();
+        renderZukan();
+        renderGear();
+        game.resetStep = 0;
+        game.modalOpen = false;
+        document.getElementById('resetModal').classList.remove('show');
+        resetStage(game.stage);
+      }
+    });
+
+    // 下部タブ切替
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const target = btn.dataset.tab;
+        if (game.tab === target) return;
+        TimerManager.clearAllTimers();
+        game.reelHolding = false;
+        game.tab = target;
+
+        document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b === btn));
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === `tab-${target}`));
+        Sound.check();
+
+        if (target === 'play') {
+          resizeCanvas();
+          resetStage(game.stage);
+        } else if (target === 'zukan') {
+          renderZukan();
+        } else if (target === 'gear') {
+          renderGear();
+        }
+      });
+    });
+
+    // ステージ切替
+    document.querySelectorAll('.stage-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const nextStage = btn.dataset.stage;
+        if (game.stage === nextStage && game.state === STATES.IDLE) return;
+        document.querySelectorAll('.stage-btn').forEach(b => b.classList.toggle('active', b === btn));
+        Sound.check();
+        resetStage(nextStage);
+      });
+    });
+
+    // サウンドON/OFF
+    document.getElementById('soundBtn').addEventListener('click', () => {
+      Sound.enabled = !Sound.enabled;
+      document.getElementById('soundIcon').textContent = Sound.enabled ? '🔊' : '🔇';
+      document.getElementById('soundLabel').textContent = Sound.enabled ? 'おと ON' : 'おと OFF';
+      if (Sound.enabled) Sound.check();
+    });
+
+    window.addEventListener('resize', resizeCanvas);
+
+    window.onload = () => {
+      loadSave();
+      resizeCanvas();
+      renderZukan();
+      renderGear();
+      resetStage('teibou');
+      TimerManager.startLoop(renderFrame);
+    };
+  </script>
+</body>
+</html>
